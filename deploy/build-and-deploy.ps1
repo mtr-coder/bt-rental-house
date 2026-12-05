@@ -2,8 +2,8 @@
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $TomcatHome  = "C:\xampp\tomcat"
-$SrcJava     = Join-Path $ProjectRoot "src\main\java"
-$SrcWeb      = Join-Path $ProjectRoot "src\main\webapp"
+$SrcJava     = Join-Path $ProjectRoot "src"
+$SrcWeb      = Join-Path $ProjectRoot "web"
 $TargetDir   = Join-Path $ProjectRoot "target"
 $ExplodedDir = Join-Path $TargetDir "trotot"
 $ClassesDir  = Join-Path $ExplodedDir "WEB-INF\classes"
@@ -15,10 +15,10 @@ New-Item -ItemType Directory -Force -Path $ClassesDir | Out-Null
 
 Write-Host "=== 2. Biên dịch mã nguồn Java (Servlet 3.1 / JDK 11 target) ===" -ForegroundColor Cyan
 Push-Location $ProjectRoot
-$JavaFiles = Get-ChildItem -Path "src\main\java" -Recurse -Filter "*.java" | ForEach-Object {
+$JavaFiles = Get-ChildItem -Path "src" -Recurse -Filter "*.java" | ForEach-Object {
     $_.FullName.Substring($ProjectRoot.Length + 1)
 }
-$Classpath = "$TomcatHome\lib\servlet-api.jar;$TomcatHome\lib\jsp-api.jar;src\main\webapp\WEB-INF\lib\*"
+$Classpath = "$TomcatHome\lib\servlet-api.jar;$TomcatHome\lib\jsp-api.jar;web\WEB-INF\lib\*"
 
 & javac -encoding UTF-8 --release 11 -cp $Classpath -d "target\trotot\WEB-INF\classes" $JavaFiles
 $compileExit = $LASTEXITCODE

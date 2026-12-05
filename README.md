@@ -22,7 +22,22 @@ Bài tập nhóm môn **Công nghệ Web**: Xây dựng website tìm kiếm và 
 ## 2. Đảm bảo tải truy cập lớn (High Concurrency)
 
 ### a. Custom Thread-Safe JDBC Connection Pool
-- Tự xây dựng hoàn toàn trong `src/main/java/com/trotot/config/ConnectionPool.java`:
+- Tự xây dựng hoàn toàn trong `src/model/dao/ConnectionPool.java`:
+
+## 0. Cấu trúc thư mục chuẩn MVC (`src` & `web`)
+
+```text
+BTNhom/
+├── src/
+│   ├── controller/           # Các Servlet MVC, Security Filters (RBAC, CSRF, Headers) & Listener
+│   └── model/
+│       ├── bean/             # JavaBeans: User, District, Room, AuditLog
+│       ├── bo/               # Business Objects: UserBO, RoomBO, DistrictBO, AuditLogBO & Security Utils
+│       └── dao/              # Data Access Objects: ConnectionPool, AppConfig, UserDAO, RoomDAO, DistrictDAO, AuditLogDAO
+├── web/                      # JSP Views (WEB-INF/views), web.xml, WEB-INF/lib & static assets (CSS/JS)
+├── database/schema.sql       # Schema & dữ liệu mẫu MySQL/MariaDB
+└── deploy/                   # Cấu hình Apache Load Balancer & script build/chạy cụm 2 Node Tomcat
+```
   - Khởi tạo sẵn `initialSize = 5` kết nối, tự động mở rộng lên `maxPoolSize = 25` kết nối vật lý khi tải cao.
   - Hàng đợi `LinkedBlockingQueue` có giới hạn thời gian chờ (`maxWaitMs = 5000ms`) tránh treo thread.
   - Sử dụng **Java Dynamic Proxy** bọc `java.sql.Connection`: khi DAO gọi `conn.close()` trong `try-with-resources`, kết nối tự động trả về pool thay vì đóng TCP socket.

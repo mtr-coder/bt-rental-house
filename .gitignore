@@ -4,7 +4,7 @@ target/
 *.class
 
 # Uploads generated at runtime
-src/main/webapp/uploads/
+web/uploads/
 
 # IDE & OS
 .idea/
