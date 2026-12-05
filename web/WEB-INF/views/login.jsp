@@ -3,10 +3,10 @@
 <c:set var="pageTitle" value="Đăng nhập — TroTot" scope="request"/>
 <%@ include file="fragments/header.jsp" %>
 
-<div class="auth-wrap">
-    <div class="auth-card">
-        <h1>Đăng nhập hệ thống</h1>
-        <p class="subtitle">Quản lý tin đăng phòng trọ hoặc truy cập khu vực quản trị.</p>
+<div class="auth-center">
+    <div class="auth-panel">
+        <h1>Chào mừng trở lại</h1>
+        <p class="sub">Đăng nhập để quản lý phòng cho thuê và lịch hẹn xem phòng của bạn.</p>
 
         <c:if test="${not empty sessionScope.flashSuccess}">
             <div class="alert alert-success"><c:out value="${sessionScope.flashSuccess}"/></div>
@@ -36,20 +36,13 @@
                        required autocomplete="current-password" placeholder="Nhập mật khẩu">
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:6px;">Đăng nhập</button>
+            <button type="submit" class="btn btn-accent btn-block" style="padding:12px; font-size:15px; margin-top:8px;">Đăng nhập</button>
         </form>
 
-        <p style="text-align:center; margin:18px 0 0; font-size:0.86rem; color:var(--color-text-muted);">
+        <p style="text-align:center; margin:20px 0 0; font-size:13.5px; color:var(--ink-muted);">
             Chưa có tài khoản?
-            <a href="${pageContext.request.contextPath}/register" style="color:var(--color-primary); font-weight:600;">Đăng ký thành viên</a>
+            <a href="${pageContext.request.contextPath}/register" style="color:var(--ink); font-weight:600; text-decoration:underline;">Đăng ký ngay</a>
         </p>
-
-        <div class="demo-box">
-            <strong>Tài khoản mẫu kiểm thử phân quyền:</strong>
-            <div class="demo-row"><span>ADMIN:</span><span>admin / Admin@123</span></div>
-            <div class="demo-row"><span>USER (Chủ trọ 1):</span><span>chutro1 / User@123</span></div>
-            <div class="demo-row"><span>USER (Chủ trọ 2):</span><span>chutro2 / User@123</span></div>
-        </div>
     </div>
 </div>
 

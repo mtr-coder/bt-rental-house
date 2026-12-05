@@ -110,6 +110,15 @@
     </servlet-mapping>
 
     <servlet>
+        <servlet-name>BookingServlet</servlet-name>
+        <servlet-class>controller.BookingServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>BookingServlet</servlet-name>
+        <url-pattern>/booking</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
         <servlet-name>HealthServlet</servlet-name>
         <servlet-class>controller.HealthServlet</servlet-class>
     </servlet>

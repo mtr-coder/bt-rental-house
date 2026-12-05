@@ -10,6 +10,7 @@ CREATE DATABASE IF NOT EXISTS trotot_db
 USE trotot_db;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS bookings;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS rooms;
 DROP TABLE IF EXISTS districts;
@@ -204,3 +205,23 @@ INSERT INTO rooms (title, description, price, area, address, district_id, room_t
     'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80',
     'Nguyễn Minh Hoàng', '0905234567', 'PENDING', 8, 2
 );
+
+-- 5. Bảng lịch hẹn xem phòng (Bookings)
+CREATE TABLE bookings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    room_id INT NOT NULL,
+    visitor_name VARCHAR(100) NOT NULL,
+    visitor_phone VARCHAR(20) NOT NULL,
+    visit_date DATE NOT NULL,
+    guests INT NOT NULL DEFAULT 1,
+    note VARCHAR(300) DEFAULT '',
+    status ENUM('PENDING', 'CONFIRMED', 'CANCELLED') NOT NULL DEFAULT 'PENDING',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_bookings_room FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE,
+    INDEX idx_bookings_room (room_id),
+    INDEX idx_bookings_created (created_at DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO bookings (room_id, visitor_name, visitor_phone, visit_date, guests, note, status) VALUES
+(1, 'Lê Quốc Bảo', '0935112233', DATE_ADD(CURDATE(), INTERVAL 1 DAY), 2, 'Xem phòng khoảng 17h chiều sau giờ học', 'PENDING'),
+(2, 'Phạm Ngọc Anh', '0988445566', DATE_ADD(CURDATE(), INTERVAL 2 DAY), 1, 'Muốn thuê lâu dài từ tháng sau', 'CONFIRMED');

@@ -17,7 +17,7 @@ import javax.servlet.http.HttpServletResponse;
  */
 public class HomeServlet extends HttpServlet {
 
-    private static final int PAGE_SIZE = 9;
+    private static final int PAGE_SIZE = 8;
     private final RoomBO roomBO = new RoomBO();
     private final DistrictBO districtBO = new DistrictBO();
 

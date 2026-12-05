@@ -1,12 +1,12 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<c:set var="pageTitle" value="Đăng ký tài khoản — TroTot" scope="request"/>
+<c:set var="pageTitle" value="Đăng ký thành viên — TroTot" scope="request"/>
 <%@ include file="fragments/header.jsp" %>
 
-<div class="auth-wrap">
-    <div class="auth-card" style="max-width: 500px;">
-        <h1>Tạo tài khoản thành viên</h1>
-        <p class="subtitle">Đăng ký miễn phí để đăng tin và quản lý phòng trọ của bạn.</p>
+<div class="auth-center">
+    <div class="auth-panel" style="max-width:500px;">
+        <h1>Trở thành thành viên</h1>
+        <p class="sub">Đăng tin cho thuê phòng miễn phí và tiếp nhận lịch hẹn xem phòng trực tuyến.</p>
 
         <c:if test="${not empty error}">
             <div class="alert alert-danger"><c:out value="${error}"/></div>
@@ -19,14 +19,12 @@
                 <div class="form-group">
                     <label class="form-label" for="username">Tên đăng nhập *</label>
                     <input type="text" id="username" name="username" class="form-control"
-                           value="<c:out value='${username}'/>" required pattern="[a-zA-Z0-9_]{4,30}"
-                           placeholder="vd: nguyenvana">
+                           value="<c:out value='${username}'/>" required pattern="[a-zA-Z0-9_]{4,30}" placeholder="nguyenvana">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="phone">Số điện thoại *</label>
                     <input type="tel" id="phone" name="phone" class="form-control"
-                           value="<c:out value='${phone}'/>" required pattern="0[0-9]{9,10}"
-                           placeholder="0905xxxxxx">
+                           value="<c:out value='${phone}'/>" required pattern="0[0-9]{9,10}" placeholder="0905xxxxxx">
                 </div>
             </div>
 
@@ -55,12 +53,12 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:6px;">Đăng ký tài khoản</button>
+            <button type="submit" class="btn btn-accent btn-block" style="padding:12px; font-size:15px; margin-top:8px;">Tạo tài khoản</button>
         </form>
 
-        <p style="text-align:center; margin:18px 0 0; font-size:0.86rem; color:var(--color-text-muted);">
+        <p style="text-align:center; margin:20px 0 0; font-size:13.5px; color:var(--ink-muted);">
             Đã có tài khoản?
-            <a href="${pageContext.request.contextPath}/login" style="color:var(--color-primary); font-weight:600;">Đăng nhập ngay</a>
+            <a href="${pageContext.request.contextPath}/login" style="color:var(--ink); font-weight:600; text-decoration:underline;">Đăng nhập</a>
         </p>
     </div>
 </div>

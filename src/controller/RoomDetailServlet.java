@@ -51,7 +51,7 @@ public class RoomDetailServlet extends HttpServlet {
             roomBO.incrementViews(id);
             room.setViews(room.getViews() + 1);
 
-            List<Room> relatedRooms = roomBO.findRelated(room.getDistrictId(), room.getId(), 3);
+            List<Room> relatedRooms = roomBO.findRelated(room.getDistrictId(), room.getId(), 4);
 
             request.setAttribute("room", room);
             request.setAttribute("relatedRooms", relatedRooms);
