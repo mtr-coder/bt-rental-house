@@ -10,17 +10,17 @@
 <section id="heroSection" class="hero">
     <div class="hero-slides">
         <div class="hero-slide active">
-            <div class="hero-photo" style="background-image:url('https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=2000&q=85'); background-position:center 58%;"></div>
+            <div class="hero-photo" style="background-image:url('${pageContext.request.contextPath}/assets/img/hero-danang.jpg'); background-position:center 58%;"></div>
             <div class="hero-tint"></div>
             <h1 class="hero-title"><span class="hero-title-word">SỐNG ĐẸP ĐÀ NẴNG</span></h1>
         </div>
         <div class="hero-slide">
-            <div class="hero-photo" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85'); background-position:center 55%;"></div>
+            <div class="hero-photo" style="background-image:url('${pageContext.request.contextPath}/assets/img/hero-room.jpg'); background-position:center 55%;"></div>
             <div class="hero-tint"></div>
             <h1 class="hero-title"><span class="hero-title-word">TÌM CHỐN AN CƯ</span></h1>
         </div>
         <div class="hero-slide">
-            <div class="hero-photo" style="background-image:url('https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=2000&q=85'); background-position:center 48%;"></div>
+            <div class="hero-photo" style="background-image:url('${pageContext.request.contextPath}/assets/img/hero-apartment.jpg'); background-position:center 50%;"></div>
             <div class="hero-tint"></div>
             <h1 class="hero-title"><span class="hero-title-word">KHÁM PHÁ KHÔNG GIAN</span></h1>
         </div>
@@ -45,17 +45,17 @@
             <button type="button" class="rail-thumb active" aria-label="Slide 1"
                     data-title="Khám phá Đà Nẵng"
                     data-desc="Những căn phòng ngập nắng, gần trung tâm và biển Mỹ Khê được tuyển chọn kỹ lưỡng.">
-                <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=300&q=80" alt="">
+                <img src="${pageContext.request.contextPath}/assets/img/hero-danang.jpg" alt="Đà Nẵng">
             </button>
             <button type="button" class="rail-thumb" aria-label="Slide 2"
                     data-title="Chốn an cư lý tưởng"
-                    data-desc="Từ phòng trọ sinh viên gọn gàng đến căn hộ mini đầy đủ nội thất, minh bạch giá thuê.">
-                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=300&q=80" alt="">
+                    data-desc="Từ phòng trọ sinh viên có gác lửng gọn gàng đến căn hộ mini đầy đủ nội thất.">
+                <img src="${pageContext.request.contextPath}/assets/img/hero-room.jpg" alt="Phòng trọ có gác lửng">
             </button>
             <button type="button" class="rail-thumb" aria-label="Slide 3"
                     data-title="Đặt lịch xem trực tiếp"
                     data-desc="Kết nối thẳng với chủ nhà, xem phòng thực tế trước khi ký hợp đồng an toàn.">
-                <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=300&q=80" alt="">
+                <img src="${pageContext.request.contextPath}/assets/img/hero-apartment.jpg" alt="Căn hộ mini">
             </button>
         </div>
     </div>
