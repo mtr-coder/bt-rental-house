@@ -844,8 +844,8 @@ button, input, select, textarea {
    Room Detail Page (Krung Travel Editorial Split: Top Peach Band + White Below)
    ========================================================================== */
 .detail-top-band {
-    background: linear-gradient(180deg, var(--peach) 0%, var(--peach) 210px, #ffffff 210px, #ffffff 100%);
-    padding: calc(var(--nav-h) + 28px) var(--pad-x) 64px;
+    background: #ffffff;
+    padding: calc(var(--nav-h) + 28px) var(--pad-x) 72px;
 }
 
 .breadcrumb {
@@ -854,7 +854,7 @@ button, input, select, textarea {
     gap: 8px;
     font-size: 13px;
     color: var(--ink-muted);
-    margin-bottom: 22px;
+    margin-bottom: 14px;
     flex-wrap: wrap;
 }
 
@@ -866,20 +866,64 @@ button, input, select, textarea {
     color: var(--ink-light);
 }
 
+.detail-header-block {
+    margin-bottom: 24px;
+}
+
+.detail-meta-strip {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin-top: 8px;
+}
+
 .detail-grid {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 40px;
+    grid-template-columns: minmax(0, 1.45fr) 390px;
+    gap: 44px;
     align-items: start;
+}
+
+.detail-sidebar {
+    position: sticky;
+    top: calc(var(--nav-h) + 24px);
 }
 
 .detail-main-photo {
     position: relative;
-    aspect-ratio: 512 / 430;
-    border-radius: 12px;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
     overflow: hidden;
     background: var(--surface-soft);
-    box-shadow: 0 14px 36px rgba(90, 50, 40, 0.12);
+}
+
+.detail-section-block {
+    padding: 26px 0;
+    border-top: 1px solid var(--hairline);
+}
+
+.detail-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.detail-fact-item span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-light);
+    margin-bottom: 3px;
+}
+
+.detail-fact-item strong {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
 }
 
 .detail-main-photo img {
