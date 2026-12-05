@@ -42,12 +42,6 @@
         var capTitle = document.getElementById('railCapTitle');
         var capDesc = document.getElementById('railCapDesc');
 
-        var captions = [
-            { title: 'Khám phá Đà Nẵng', desc: 'Những căn phòng ngập nắng, gần trung tâm và biển Mỹ Khê được tuyển chọn kỹ lưỡng.' },
-            { title: 'Chốn an cư lý tưởng', desc: 'Từ phòng trọ sinh viên gọn gàng đến căn hộ mini đầy đủ nội thất, minh bạch giá thuê.' },
-            { title: 'Đặt lịch xem trực tiếp', desc: 'Kết nối thẳng với chủ nhà, xem phòng thực tế trước khi ký hợp đồng an toàn.' }
-        ];
-
         var current = 0;
         var animating = false;
         var timer = null;
@@ -205,7 +199,7 @@
             var val = parseInt(guestInput.value || '1', 10) + delta;
             val = Math.max(1, Math.min(6, val));
             guestInput.value = val;
-            guestCountEl.textContent = val + ' người';
+            guestCountEl.textContent = val + ' ng\u01b0\u1eddi';
         }
         minusBtn.addEventListener('click', function () { updateGuests(-1); });
         plusBtn.addEventListener('click', function () { updateGuests(1); });

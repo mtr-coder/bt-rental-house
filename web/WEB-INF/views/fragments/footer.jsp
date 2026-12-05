@@ -14,6 +14,6 @@
         </div>
     </div>
 </footer>
-<script charset="UTF-8" src="${pageContext.request.contextPath}/assets/js/app.js"></script>
+<script charset="UTF-8" src="${pageContext.request.contextPath}/assets/js/app.js?v=2"></script>
 </body>
 </html>
