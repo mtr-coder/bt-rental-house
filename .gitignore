@@ -1,0 +1,18 @@
+# Build artifacts
+target/
+*.war
+*.class
+
+# Uploads generated at runtime
+src/main/webapp/uploads/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+*.log
