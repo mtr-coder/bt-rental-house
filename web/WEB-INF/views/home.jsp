@@ -155,7 +155,7 @@
                 <c:if test="${not empty districtId}"><input type="hidden" name="districtId" value="${districtId}"></c:if>
                 <input type="hidden" name="priceRange" value="<c:out value='${priceRange}'/>">
                 <input type="hidden" name="roomType" value="<c:out value='${roomType}'/>">
-                <select name="sort" class="pill-outline-btn" onchange="this.form.submit()" aria-label="Sắp xếp">
+                <select id="sortSelect" name="sort" class="pill-outline-btn" style="background:#ffffff; color:var(--ink);" aria-label="Sắp xếp">
                     <option value="newest" ${sort == 'newest' ? 'selected' : ''}>Mới nhất</option>
                     <option value="price_asc" ${sort == 'price_asc' ? 'selected' : ''}>Giá tăng dần</option>
                     <option value="price_desc" ${sort == 'price_desc' ? 'selected' : ''}>Giá giảm dần</option>

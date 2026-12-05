@@ -205,7 +205,15 @@
         plusBtn.addEventListener('click', function () { updateGuests(1); });
     }
 
-    // 7. Confirm Delete Forms & Image Preview
+    // 7. Auto-submit sort dropdown (CSP-compliant, no inline onchange)
+    var sortSelect = document.getElementById('sortSelect');
+    if (sortSelect && sortSelect.form) {
+        sortSelect.addEventListener('change', function () {
+            sortSelect.form.submit();
+        });
+    }
+
+    // 8. Confirm Delete Forms & Image Preview
     document.addEventListener('submit', function (e) {
         var msg = e.target.getAttribute('data-confirm');
         if (msg && !window.confirm(msg)) {
