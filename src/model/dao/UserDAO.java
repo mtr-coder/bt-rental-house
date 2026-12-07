@@ -12,7 +12,7 @@ import java.util.List;
 public class UserDAO {
 
     public User findByUsername(String username) throws SQLException {
-        String sql = "SELECT id, username, password_hash, full_name, phone, email, role, status, created_at "
+        String sql = "SELECT id, username, password_hash, full_name, phone, email, avatar_url, role, status, created_at "
                    + "FROM users WHERE username = ? LIMIT 1";
         try (Connection conn = ConnectionPool.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -24,7 +24,7 @@ public class UserDAO {
     }
 
     public User findById(int id) throws SQLException {
-        String sql = "SELECT id, username, password_hash, full_name, phone, email, role, status, created_at "
+        String sql = "SELECT id, username, password_hash, full_name, phone, email, avatar_url, role, status, created_at "
                    + "FROM users WHERE id = ? LIMIT 1";
         try (Connection conn = ConnectionPool.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -48,8 +48,8 @@ public class UserDAO {
     }
 
     public int create(User user) throws SQLException {
-        String sql = "INSERT INTO users (username, password_hash, full_name, phone, email, role, status) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (username, password_hash, full_name, phone, email, avatar_url, role, status) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = ConnectionPool.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, user.getUsername());
@@ -57,8 +57,9 @@ public class UserDAO {
             ps.setString(3, user.getFullName());
             ps.setString(4, user.getPhone());
             ps.setString(5, user.getEmail());
-            ps.setString(6, user.getRole());
-            ps.setString(7, user.getStatus());
+            ps.setString(6, user.getAvatarUrl() != null ? user.getAvatarUrl() : "");
+            ps.setString(7, user.getRole());
+            ps.setString(8, user.getStatus());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 return keys.next() ? keys.getInt(1) : -1;
@@ -79,7 +80,7 @@ public class UserDAO {
     public List<User> findAll(String keyword) throws SQLException {
         List<User> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
-            "SELECT id, username, password_hash, full_name, phone, email, role, status, created_at FROM users");
+            "SELECT id, username, password_hash, full_name, phone, email, avatar_url, role, status, created_at FROM users");
         boolean hasKw = keyword != null && !keyword.trim().isEmpty();
         if (hasKw) {
             sql.append(" WHERE username LIKE ? OR full_name LIKE ? OR email LIKE ? OR phone LIKE ?");
@@ -150,6 +151,7 @@ public class UserDAO {
         u.setFullName(rs.getString("full_name"));
         u.setPhone(rs.getString("phone"));
         u.setEmail(rs.getString("email"));
+        u.setAvatarUrl(rs.getString("avatar_url"));
         u.setRole(rs.getString("role"));
         u.setStatus(rs.getString("status"));
         u.setCreatedAt(rs.getTimestamp("created_at"));

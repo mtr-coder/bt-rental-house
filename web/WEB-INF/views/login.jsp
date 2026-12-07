@@ -5,8 +5,8 @@
 
 <div class="auth-center">
     <div class="auth-panel">
-        <h1>Chào mừng trở lại</h1>
-        <p class="sub">Đăng nhập để quản lý phòng cho thuê và lịch hẹn xem phòng của bạn.</p>
+        <h1>Đăng nhập</h1>
+        <p class="sub">Đăng nhập để đăng tin phòng trọ và quản lý lịch hẹn xem phòng.</p>
 
         <c:if test="${not empty sessionScope.flashSuccess}">
             <div class="alert alert-success"><c:out value="${sessionScope.flashSuccess}"/></div>
@@ -36,12 +36,12 @@
                        required autocomplete="current-password" placeholder="Nhập mật khẩu">
             </div>
 
-            <button type="submit" class="btn btn-accent btn-block" style="padding:12px; font-size:15px; margin-top:8px;">Đăng nhập</button>
+            <button type="submit" class="btn btn-primary btn-block" style="height:42px; font-size:14.5px; margin-top:6px;">Đăng nhập</button>
         </form>
 
-        <p style="text-align:center; margin:20px 0 0; font-size:13.5px; color:var(--ink-muted);">
-            Chưa có tài khoản?
-            <a href="${pageContext.request.contextPath}/register" style="color:var(--ink); font-weight:600; text-decoration:underline;">Đăng ký ngay</a>
+        <p style="text-align:center; margin:18px 0 0; font-size:13.5px; color:var(--ink-secondary);">
+            Bạn chưa có tài khoản?
+            <a href="${pageContext.request.contextPath}/register" style="color:var(--blue); font-weight:600;">Tạo tài khoản mới</a>
         </p>
     </div>
 </div>

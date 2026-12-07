@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference = "Stop"
+﻿[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$ErrorActionPreference = "Stop"
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $TomcatHome  = "C:\xampp\tomcat"

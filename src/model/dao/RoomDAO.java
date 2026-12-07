@@ -16,18 +16,18 @@ public class RoomDAO {
     private static final String BASE_SELECT =
         "SELECT r.id, r.title, r.description, r.price, r.area, r.address, "
       + "r.district_id, d.name AS district_name, r.room_type, r.amenities, "
-      + "r.image_url, r.contact_name, r.contact_phone, r.status, r.views, "
-      + "r.owner_id, u.full_name AS owner_name, r.created_at, r.updated_at "
+      + "r.image_url, r.gallery_urls, r.contact_name, r.contact_phone, r.status, r.views, "
+      + "r.owner_id, u.full_name AS owner_name, u.avatar_url AS owner_avatar, r.created_at, r.updated_at "
       + "FROM rooms r "
       + "JOIN districts d ON r.district_id = d.id "
       + "JOIN users u ON r.owner_id = u.id ";
 
     public List<Room> searchPublic(String keyword, Integer districtId, String roomType,
-                                   Long minPrice, Long maxPrice, Double minArea,
+                                   Long minPrice, Long maxPrice, Double minArea, Double maxArea,
                                    String sort, int page, int pageSize) throws SQLException {
         StringBuilder sql = new StringBuilder(BASE_SELECT).append(" WHERE r.status = 'APPROVED'");
         List<Object> params = new ArrayList<>();
-        appendFilters(sql, params, keyword, districtId, roomType, minPrice, maxPrice, minArea);
+        appendFilters(sql, params, keyword, districtId, roomType, minPrice, maxPrice, minArea, maxArea);
 
         // Whitelist ORDER BY chống SQL Injection
         String orderBy;
@@ -60,10 +60,10 @@ public class RoomDAO {
     }
 
     public int countPublic(String keyword, Integer districtId, String roomType,
-                           Long minPrice, Long maxPrice, Double minArea) throws SQLException {
+                           Long minPrice, Long maxPrice, Double minArea, Double maxArea) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM rooms r WHERE r.status = 'APPROVED'");
         List<Object> params = new ArrayList<>();
-        appendFilters(sql, params, keyword, districtId, roomType, minPrice, maxPrice, minArea);
+        appendFilters(sql, params, keyword, districtId, roomType, minPrice, maxPrice, minArea, maxArea);
 
         try (Connection conn = ConnectionPool.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql.toString())) {
@@ -135,6 +135,21 @@ public class RoomDAO {
         }
     }
 
+    public List<Room> findLatestPublic(int limit) throws SQLException {
+        String sql = BASE_SELECT + " WHERE r.status = 'APPROVED' ORDER BY r.created_at DESC, r.id DESC LIMIT ?";
+        List<Room> list = new ArrayList<>();
+        try (Connection conn = ConnectionPool.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
+
     public List<Room> findRelated(int districtId, int excludeRoomId, int limit) throws SQLException {
         String sql = BASE_SELECT
                    + " WHERE r.status = 'APPROVED' AND r.district_id = ? AND r.id <> ? "
@@ -165,8 +180,8 @@ public class RoomDAO {
 
     public int insert(Room room) throws SQLException {
         String sql = "INSERT INTO rooms (title, description, price, area, address, district_id, room_type, "
-                   + "amenities, image_url, contact_name, contact_phone, status, owner_id) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                   + "amenities, image_url, gallery_urls, contact_name, contact_phone, status, owner_id) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = ConnectionPool.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, room.getTitle());
@@ -178,10 +193,11 @@ public class RoomDAO {
             ps.setString(7, room.getRoomType());
             ps.setString(8, room.getAmenities());
             ps.setString(9, room.getImageUrl());
-            ps.setString(10, room.getContactName());
-            ps.setString(11, room.getContactPhone());
-            ps.setString(12, room.getStatus());
-            ps.setInt(13, room.getOwnerId());
+            ps.setString(10, room.getGalleryUrls() != null ? room.getGalleryUrls() : "");
+            ps.setString(11, room.getContactName());
+            ps.setString(12, room.getContactPhone());
+            ps.setString(13, room.getStatus());
+            ps.setInt(14, room.getOwnerId());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 return keys.next() ? keys.getInt(1) : -1;
@@ -191,7 +207,7 @@ public class RoomDAO {
 
     public boolean update(Room room) throws SQLException {
         String sql = "UPDATE rooms SET title = ?, description = ?, price = ?, area = ?, address = ?, "
-                   + "district_id = ?, room_type = ?, amenities = ?, image_url = ?, "
+                   + "district_id = ?, room_type = ?, amenities = ?, image_url = ?, gallery_urls = ?, "
                    + "contact_name = ?, contact_phone = ?, status = ? "
                    + "WHERE id = ?";
         try (Connection conn = ConnectionPool.getInstance().getConnection();
@@ -205,10 +221,11 @@ public class RoomDAO {
             ps.setString(7, room.getRoomType());
             ps.setString(8, room.getAmenities());
             ps.setString(9, room.getImageUrl());
-            ps.setString(10, room.getContactName());
-            ps.setString(11, room.getContactPhone());
-            ps.setString(12, room.getStatus());
-            ps.setInt(13, room.getId());
+            ps.setString(10, room.getGalleryUrls() != null ? room.getGalleryUrls() : "");
+            ps.setString(11, room.getContactName());
+            ps.setString(12, room.getContactPhone());
+            ps.setString(13, room.getStatus());
+            ps.setInt(14, room.getId());
             return ps.executeUpdate() > 0;
         }
     }
@@ -258,7 +275,7 @@ public class RoomDAO {
 
     private void appendFilters(StringBuilder sql, List<Object> params,
                                String keyword, Integer districtId, String roomType,
-                               Long minPrice, Long maxPrice, Double minArea) {
+                               Long minPrice, Long maxPrice, Double minArea, Double maxArea) {
         if (keyword != null && !keyword.trim().isEmpty()) {
             sql.append(" AND (r.title LIKE ? OR r.address LIKE ? OR r.description LIKE ? OR r.amenities LIKE ?)");
             String pat = "%" + keyword.trim() + "%";
@@ -286,6 +303,10 @@ public class RoomDAO {
         if (minArea != null && minArea > 0) {
             sql.append(" AND r.area >= ?");
             params.add(minArea);
+        }
+        if (maxArea != null && maxArea > 0) {
+            sql.append(" AND r.area <= ?");
+            params.add(maxArea);
         }
     }
 
@@ -317,12 +338,14 @@ public class RoomDAO {
         r.setRoomType(rs.getString("room_type"));
         r.setAmenities(rs.getString("amenities"));
         r.setImageUrl(rs.getString("image_url"));
+        r.setGalleryUrls(rs.getString("gallery_urls"));
         r.setContactName(rs.getString("contact_name"));
         r.setContactPhone(rs.getString("contact_phone"));
         r.setStatus(rs.getString("status"));
         r.setViews(rs.getInt("views"));
         r.setOwnerId(rs.getInt("owner_id"));
         r.setOwnerName(rs.getString("owner_name"));
+        r.setOwnerAvatar(rs.getString("owner_avatar"));
         r.setCreatedAt(rs.getTimestamp("created_at"));
         r.setUpdatedAt(rs.getTimestamp("updated_at"));
         return r;

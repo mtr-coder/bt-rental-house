@@ -54,10 +54,9 @@ public class UserBO {
             if (admin != null && "SEED_ADMIN".equals(admin.getPasswordHash())) {
                 userDAO.updatePasswordHash(admin.getId(), PasswordUtil.hashPassword("Admin@123"));
             }
-            for (String u : new String[]{"chutro1", "chutro2"}) {
-                User user = userDAO.findByUsername(u);
-                if (user != null && "SEED_USER".equals(user.getPasswordHash())) {
-                    userDAO.updatePasswordHash(user.getId(), PasswordUtil.hashPassword("User@123"));
+            for (User u : userDAO.findAll(null)) {
+                if ("SEED_USER".equals(u.getPasswordHash())) {
+                    userDAO.updatePasswordHash(u.getId(), PasswordUtil.hashPassword("User@123"));
                 }
             }
         } catch (SQLException e) {

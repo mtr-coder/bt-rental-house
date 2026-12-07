@@ -1,6 +1,6 @@
 -- ============================================================================
--- TroTot - Hệ thống Tìm kiếm & Quản lý Nhà trọ (JSP-Servlet MVC)
--- Database Schema & Seed Data (MySQL / MariaDB - UTF8MB4)
+-- TroTot3T - Hệ thống Tìm kiếm & Quản lý Nhà trọ Đà Nẵng (JSP-Servlet MVC)
+-- Database Schema & Dữ liệu thực tế 28 phòng trọ phủ đều 6 quận (UTF8MB4)
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS trotot_db
@@ -25,6 +25,7 @@ CREATE TABLE users (
     full_name VARCHAR(100) NOT NULL,
     phone VARCHAR(20) NOT NULL,
     email VARCHAR(120) NOT NULL UNIQUE,
+    avatar_url VARCHAR(500) NOT NULL DEFAULT '',
     role ENUM('USER', 'ADMIN') NOT NULL DEFAULT 'USER',
     status ENUM('ACTIVE', 'LOCKED') NOT NULL DEFAULT 'ACTIVE',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -32,7 +33,7 @@ CREATE TABLE users (
     INDEX idx_users_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. Bảng quận / huyện
+-- 2. Bảng quận / huyện tại Đà Nẵng
 CREATE TABLE districts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(80) NOT NULL UNIQUE,
@@ -51,6 +52,7 @@ CREATE TABLE rooms (
     room_type ENUM('PHONG_TRO', 'CAN_HO_MINI', 'NGUYEN_CAN', 'O_GHEP') NOT NULL DEFAULT 'PHONG_TRO',
     amenities VARCHAR(500) DEFAULT '',
     image_url VARCHAR(500) NOT NULL,
+    gallery_urls VARCHAR(1500) NOT NULL DEFAULT '',
     contact_name VARCHAR(100) NOT NULL,
     contact_phone VARCHAR(20) NOT NULL,
     status ENUM('PENDING', 'APPROVED', 'RENTED', 'HIDDEN') NOT NULL DEFAULT 'PENDING',
@@ -82,130 +84,6 @@ CREATE TABLE audit_logs (
     INDEX idx_audit_action (action)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- Dữ liệu mẫu Quận / Huyện
--- ============================================================================
-INSERT INTO districts (id, name, city) VALUES
-(1, 'Hải Châu', 'Đà Nẵng'),
-(2, 'Liên Chiểu', 'Đà Nẵng'),
-(3, 'Thanh Khê', 'Đà Nẵng'),
-(4, 'Sơn Trà', 'Đà Nẵng'),
-(5, 'Ngũ Hành Sơn', 'Đà Nẵng'),
-(6, 'Cẩm Lệ', 'Đà Nẵng');
-
--- ============================================================================
--- Tài khoản mẫu (password_hash sẽ được AppContextListener tự cập nhật bằng
--- PBKDF2WithHmacSHA256 khi khởi động nếu đang là placeholder)
---   admin    / Admin@123  (ADMIN)
---   chutro1  / User@123   (USER)
---   chutro2  / User@123   (USER)
--- ============================================================================
-INSERT INTO users (id, username, password_hash, full_name, phone, email, role, status) VALUES
-(1, 'admin',   'SEED_ADMIN', 'Quản trị viên TroTot', '0905100100', 'admin@trotot.vn', 'ADMIN', 'ACTIVE'),
-(2, 'chutro1', 'SEED_USER',  'Nguyễn Minh Hoàng',    '0905234567', 'hoang.nguyen@trotot.vn', 'USER', 'ACTIVE'),
-(3, 'chutro2', 'SEED_USER',  'Trần Thị Thu Thảo',    '0914876543', 'thao.tran@trotot.vn', 'USER', 'ACTIVE');
-
--- ============================================================================
--- Dữ liệu mẫu Phòng trọ (12 tin thực tế, ảnh nội thất sắc nét)
--- ============================================================================
-INSERT INTO rooms (title, description, price, area, address, district_id, room_type, amenities, image_url, contact_name, contact_phone, status, views, owner_id) VALUES
-(
-    'Phòng trọ mới xây có gác lửng, ban công thoáng gần ĐH Bách Khoa',
-    'Phòng mới hoàn thiện 100%, không gian rộng rãi có gác lửng đúc thật, cửa sổ lớn đón gió tự nhiên. Khu vực an ninh tuyệt đối, khóa cổng vân tay 2 lớp, camera hành lang 24/7, giờ giấc tự do không chung chủ. Điện 3.500đ/kWh, nước 10.000đ/m3, giữ xe tầng trệt miễn phí.',
-    2800000, 24.0, '54 Nguyễn Lương Bằng, Hòa Khánh Bắc', 2, 'PHONG_TRO',
-    'Điều hòa,Nóng lạnh,Wifi,Gác lửng,Chỗ để xe,Khóa vân tay,Giờ tự do',
-    'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
-    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 142, 2
-),
-(
-    'Căn hộ mini full nội thất phong cách tối giản trung tâm Hải Châu',
-    'Căn hộ studio 35m2 đầy đủ nội thất cao cấp: giường nệm lò xo, tủ quần áo âm tường, bàn làm việc, bếp từ âm, tủ lạnh 180L, máy giặt riêng trong phòng. Có thang máy tốc độ cao, dọn vệ sinh hành lang mỗi ngày. Cách cầu Rồng 5 phút chạy xe.',
-    5200000, 35.0, '118 Hoàng Diệu, Phước Ninh', 1, 'CAN_HO_MINI',
-    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Máy giặt,Thang máy,Tủ lạnh,Khóa vân tay',
-    'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
-    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 238, 3
-),
-(
-    'Phòng trọ khép kín sạch sẽ, kệ bếp riêng gần biển Mỹ Khê',
-    'Phòng rộng 22m2 lát gạch men sáng, có khu bếp nấu ăn riêng biệt và nhà vệ sinh khép kín thiết bị Inax. Ban công phơi đồ thoáng nắng, khu dân cư văn minh yên tĩnh. Rất phù hợp cho nhân viên văn phòng hoặc sinh viên ĐH Kinh Tế.',
-    3200000, 22.0, '32 An Thượng 15, Mỹ An', 5, 'PHONG_TRO',
-    'Điều hòa,Nóng lạnh,Wifi,Ban công,Chỗ để xe,Giờ tự do',
-    'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80',
-    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 189, 3
-),
-(
-    'Phòng trọ sinh viên giá mềm gần chợ Hòa Khánh, lối đi riêng',
-    'Phòng thoáng mát, sạch sẽ, không ngập lụt mùa mưa. Có sẵn quạt trần, kệ bếp, wifi tốc độ cao. Gần chợ Hòa Khánh, bến xe trung tâm và các trường đại học khu vực Liên Chiểu. Chủ nhà thân thiện, hỗ trợ đăng ký tạm trú nhanh chóng.',
-    1850000, 18.0, 'K48/12 Ngô Sĩ Liên, Hòa Khánh Bắc', 2, 'PHONG_TRO',
-    'Wifi,Chỗ để xe,Giờ tự do,Gác lửng',
-    'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80',
-    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 315, 2
-),
-(
-    'Căn hộ 1 phòng ngủ tách bếp, ban công hướng sông Hàn',
-    'Căn hộ 42m2 thiết kế phòng khách và phòng ngủ tách biệt, nhiều ánh sáng tự nhiên. Đầy đủ sofa, TV thông minh, bếp hồng ngoại, hút mùi, máy giặt cửa trước. Tòa nhà có bảo vệ trực 24/24, hầm để xe rộng rãi, hệ thống PCCC đạt chuẩn.',
-    6800000, 42.0, '245 Trần Hưng Đạo, An Hải Tây', 4, 'CAN_HO_MINI',
-    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Máy giặt,Thang máy,Ban công,Tủ lạnh,Khóa vân tay',
-    'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80',
-    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 274, 3
-),
-(
-    'Nhà nguyên căn 2 tầng 2 phòng ngủ hẻm ô tô quận Thanh Khê',
-    'Nhà nguyên căn kiên cố diện tích sử dụng 75m2 gồm phòng khách, bếp rộng, 2 phòng ngủ có điều hòa, 2 WC và sân phơi tầng thượng. Hẻm thông 4.5m sạch sẽ, gần siêu thị Co.opmart và công viên 29/3. Thích hợp gia đình trẻ hoặc nhóm 3-4 sinh viên.',
-    7500000, 75.0, '76/8 Điện Biên Phủ, Chính Gián', 3, 'NGUYEN_CAN',
-    'Điều hòa,Nóng lạnh,Wifi,Ban công,Chỗ để xe,Giờ tự do,Tủ lạnh',
-    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
-    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 196, 2
-),
-(
-    'Phòng ở ghép cao cấp cho nữ sinh viên/nhân viên văn phòng',
-    'Phòng rộng 30m2 chỉ ở tối đa 2 người, đã có sẵn 2 giường đơn, bàn học riêng, tủ đồ khóa riêng. Không gian cực kỳ gọn gàng, sạch sẽ, có điều hòa và máy giặt dùng chung. Tiền điện nước chia đều theo hóa đơn nhà nước.',
-    1400000, 30.0, '19 Lê Duẩn, Hải Châu 1', 1, 'O_GHEP',
-    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Máy giặt,Giờ tự do',
-    'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=900&q=80',
-    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 164, 3
-),
-(
-    'Studio ánh sáng tự nhiên, bàn làm việc rộng gần cầu Trần Thị Lý',
-    'Thiết kế tối giản tone gỗ sáng, cửa kính lớn nhìn ra mảng xanh yên tĩnh. Trang bị sẵn ghế công thái học, wifi cáp quang riêng từng tầng, thích hợp cho lập trình viên hoặc freelancer làm việc từ xa. Hợp đồng linh hoạt từ 6 tháng.',
-    4600000, 32.0, '88 Chương Dương, Mỹ An', 5, 'CAN_HO_MINI',
-    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Ban công,Thang máy,Khóa vân tay,Tủ lạnh',
-    'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
-    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 210, 2
-),
-(
-    'Phòng trọ mới có máy lạnh, sân để xe rộng khu đô thị Hòa Xuân',
-    'Khu vực đường rộng, cây xanh thoáng mát, cách trung tâm 10 phút qua cầu Nguyễn Tri Phương. Phòng có điều hòa inverter tiết kiệm điện, nóng lạnh năng lượng mặt trời, kệ bếp đá hoa cương. Không chung chủ, ra vào bằng thẻ từ.',
-    2500000, 23.5, '142 Nguyễn Phước Lan, Hòa Xuân', 6, 'PHONG_TRO',
-    'Điều hòa,Nóng lạnh,Wifi,Chỗ để xe,Khóa vân tay,Giờ tự do',
-    'https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=900&q=80',
-    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 128, 2
-),
-(
-    'Phòng trọ ban công view thoáng gần ĐH Sư Phạm Kỹ Thuật',
-    'Vị trí đắc địa ngay trung tâm quận Hải Châu, đi bộ 5 phút tới ĐH Sư Phạm Kỹ Thuật. Phòng vuông vức 20m2, có gác ngủ và khu vực học tập riêng. Nhà xe có camera giám sát, khu vực xung quanh nhiều quán ăn bình dân.',
-    2600000, 20.0, '41 Cao Thắng, Thanh Bình', 1, 'PHONG_TRO',
-    'Điều hòa,Wifi,Gác lửng,Ban công,Chỗ để xe,Giờ tự do',
-    'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80',
-    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 153, 3
-),
-(
-    'Căn hộ dịch vụ mới 100% gần bãi biển Phạm Văn Đồng',
-    'Căn hộ thiết kế hiện đại, trang bị đầy đủ tiện nghi cao cấp, dọn phòng miễn phí 1 lần/tuần. Cách biển Phạm Văn Đồng 400m, thuận tiện tập thể dục và thư giãn mỗi sáng. Có chỗ đậu ô tô trước nhà.',
-    5900000, 38.0, '27 Hồ Nghinh, Phước Mỹ', 4, 'CAN_HO_MINI',
-    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Máy giặt,Thang máy,Ban công,Tủ lạnh',
-    'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=900&q=80',
-    'Trần Thị Thu Thảo', '0914876543', 'PENDING', 12, 3
-),
-(
-    'Phòng trọ giá rẻ có gác lửng gần Khu công nghiệp Hòa Cầm',
-    'Phòng mới sơn sửa sạch đẹp, diện tích 21m2 có gác lửng, phù hợp cho công nhân hoặc gia đình nhỏ làm việc tại KCN Hòa Cầm. Điện nước giá nhà nước, an ninh đảm bảo.',
-    1700000, 21.0, '210 Cách Mạng Tháng 8, Khuê Trung', 6, 'PHONG_TRO',
-    'Wifi,Gác lửng,Chỗ để xe,Giờ tự do',
-    'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80',
-    'Nguyễn Minh Hoàng', '0905234567', 'PENDING', 8, 2
-);
-
 -- 5. Bảng lịch hẹn xem phòng (Bookings)
 CREATE TABLE bookings (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -222,6 +100,278 @@ CREATE TABLE bookings (
     INDEX idx_bookings_created (created_at DESC)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ============================================================================
+-- Dữ liệu mẫu Quận / Huyện Đà Nẵng
+-- ============================================================================
+INSERT INTO districts (id, name, city) VALUES
+(1, 'Hải Châu', 'Đà Nẵng'),
+(2, 'Liên Chiểu', 'Đà Nẵng'),
+(3, 'Thanh Khê', 'Đà Nẵng'),
+(4, 'Sơn Trà', 'Đà Nẵng'),
+(5, 'Ngũ Hành Sơn', 'Đà Nẵng'),
+(6, 'Cẩm Lệ', 'Đà Nẵng');
+
+-- ============================================================================
+-- Tài khoản mẫu (password_hash tự động chuyển sang PBKDF2WithHmacSHA256 khi chạy app)
+--   admin   / Admin@123
+--   chutro1 / User@123
+--   chutro2 / User@123
+--   chutro3 / User@123
+--   chutro4 / User@123
+-- ============================================================================
+INSERT INTO users (id, username, password_hash, full_name, phone, email, avatar_url, role, status) VALUES
+(1, 'admin',   'SEED_ADMIN', 'Quản trị viên TroTot3T', '0905100100', 'admin@trotot3t.vn',        '/trotot/assets/img/avatars/avatar-admin.jpg', 'ADMIN', 'ACTIVE'),
+(2, 'chutro1', 'SEED_USER',  'Nguyễn Minh Hoàng',      '0905234567', 'hoang.nguyen@trotot3t.vn', '/trotot/assets/img/avatars/avatar-hoang.jpg', 'USER', 'ACTIVE'),
+(3, 'chutro2', 'SEED_USER',  'Trần Thị Thu Thảo',      '0914876543', 'thao.tran@trotot3t.vn',    '/trotot/assets/img/avatars/avatar-thao.jpg',  'USER', 'ACTIVE'),
+(4, 'chutro3', 'SEED_USER',  'Lê Văn Nam',             '0935678910', 'nam.le@trotot3t.vn',       '/trotot/assets/img/avatars/avatar-nam.jpg',   'USER', 'ACTIVE'),
+(5, 'chutro4', 'SEED_USER',  'Phạm Thị Hương',         '0983456789', 'huong.pham@trotot3t.vn',   '/trotot/assets/img/avatars/avatar-huong.jpg', 'USER', 'ACTIVE');
+
+-- ============================================================================
+-- 28 tin đăng phòng trọ thực tế tại Đà Nẵng (26 APPROVED + 2 PENDING)
+-- ============================================================================
+INSERT INTO rooms (title, description, price, area, address, district_id, room_type, amenities, image_url, contact_name, contact_phone, status, views, owner_id) VALUES
+(
+    'Phòng trọ mới xây có gác lửng, kệ bếp riêng gần ĐH Bách Khoa',
+    'Phòng mới hoàn thiện 100% tại kiệt rộng 4m Nguyễn Lương Bằng, đi bộ 4 phút tới cổng chính ĐH Bách Khoa. Có gác lửng đúc, bồn rửa chén đá granite, cửa sổ lớn đón gió thoáng. Khóa cổng vân tay, camera 24/7, giờ giấc tự do không chung chủ. Điện 3.500đ/kWh, nước 50k/người.',
+    2200000, 22.0, 'K82/83B Nguyễn Lương Bằng, Hòa Khánh Bắc', 2, 'PHONG_TRO',
+    'Wifi,Gác lửng,Chỗ để xe,Khóa vân tay,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-01.jpg',
+    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 342, 2
+),
+(
+    'Phòng trọ sinh viên sạch sẽ có điều hòa, bàn học gần ĐH Sư Phạm',
+    'Phòng nằm ngay khu dân cư an ninh gần chợ Hòa Khánh và ĐH Sư Phạm Đà Nẵng. Trang bị sẵn giường gỗ, bàn học, điều hòa inverter, quạt trần, wifi cáp quang từng tầng. Sân để xe tầng trệt rộng rãi có mái che, khu vực cao ráo không ngập nước mùa mưa.',
+    1850000, 18.0, 'K34/35 Âu Cơ, Hòa Khánh Bắc', 2, 'PHONG_TRO',
+    'Điều hòa,Wifi,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-02.jpg',
+    'Lê Văn Nam', '0935678910', 'APPROVED', 289, 4
+),
+(
+    'Căn hộ mini full nội thất, có sofa và bếp từ trung tâm Hải Châu',
+    'Căn hộ studio 35m² ngay trục Hoàng Diệu, cách cầu Rồng 5 phút chạy xe. Đầy đủ nội thất: giường nệm, tủ đồ lớn, sofa thư giãn, bếp từ, tủ lạnh, điều hòa, thang máy. Dọn vệ sinh hành lang mỗi ngày, phù hợp nhân viên văn phòng hoặc cặp đôi.',
+    5200000, 35.0, '118 Hoàng Diệu, Phước Ninh', 1, 'CAN_HO_MINI',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Máy giặt,Thang máy,Tủ lạnh,Khóa vân tay',
+    '/trotot/assets/img/rooms/phong-tro-03.webp',
+    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 418, 3
+),
+(
+    'Phòng trọ gác lửng gỗ ban công ngập nắng khu Thanh Vinh',
+    'Phòng thiết kế gác lửng gỗ ấm cúng, cửa kính ban công thoáng mát cả ngày. Có sẵn bồn rửa chén, WC khép kín sạch sẽ, wifi tốc độ cao miễn phí. Gần trường ĐH Bách Khoa, CĐ Kinh tế Kế hoạch và KCN Hòa Khánh.',
+    2600000, 24.0, 'Đường Thanh Vinh 10, Hòa Khánh Bắc', 2, 'PHONG_TRO',
+    'Điều hòa,Nóng lạnh,Wifi,Gác lửng,Ban công,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-04.webp',
+    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 267, 2
+),
+(
+    'Căn hộ studio có bếp riêng gần biển Mỹ Khê, đường An Thượng',
+    'Studio sáng sủa 28m² cách biển Mỹ Khê 5 phút đi bộ. Đầy đủ tủ bếp trên dưới, giường nệm lò xo, máy lạnh, máy nước nóng, cửa sổ lớn thoáng gió biển. Khu vực tập trung nhiều quán cà phê, siêu thị mini và an ninh tốt.',
+    4300000, 28.0, '32 An Thượng 15, Mỹ An', 5, 'CAN_HO_MINI',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Tủ lạnh,Ban công,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-05.webp',
+    'Phạm Thị Hương', '0983456789', 'APPROVED', 312, 5
+),
+(
+    'Phòng trọ gác lửng mới sơn sửa kiệt 129 Phạm Như Xương',
+    'Phòng diện tích 21m² gồm trệt 14m² và gác 7m², rất gọn gàng cho 1-2 sinh viên ở. Khu trọ yên tĩnh, lối đi riêng không chung chủ, cổng khóa vân tay an toàn, camera giám sát 24/24.',
+    1650000, 21.0, 'K129/42 Phạm Như Xương, Hòa Khánh Nam', 2, 'PHONG_TRO',
+    'Wifi,Gác lửng,Chỗ để xe,Khóa vân tay,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-06.webp',
+    'Lê Văn Nam', '0935678910', 'APPROVED', 194, 4
+),
+(
+    'Căn hộ mini ban công thoáng đường Nguyễn Văn Linh trung tâm',
+    'Vị trí vàng ngay tuyến Nguyễn Văn Linh gần ĐH Duy Tân, sân bay và cầu Rồng. Nội thất mới 100%, khóa thẻ từ, có máy giặt riêng, hầm để xe rộng. Hợp đồng 6 tháng hoặc 1 năm minh bạch.',
+    5800000, 36.0, '84 Nguyễn Văn Linh, Nam Dương', 1, 'CAN_HO_MINI',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Máy giặt,Thang máy,Ban công,Tủ lạnh',
+    '/trotot/assets/img/rooms/phong-tro-07.webp',
+    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 355, 3
+),
+(
+    'Phòng trọ khép kín giá mềm gần ĐH Kinh Tế, đường Châu Thị Vĩnh Tế',
+    'Phòng rộng 20m² có kệ bếp nấu ăn và toilet khép kín. Đi bộ 3 phút tới ĐH Kinh Tế Đà Nẵng, gần chợ Bắc Mỹ An ăn uống cực rẻ. Có chỗ để xe miễn phí, giờ giấc thoải mái.',
+    2100000, 20.0, 'K45 Châu Thị Vĩnh Tế, Mỹ An', 5, 'PHONG_TRO',
+    'Nóng lạnh,Wifi,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-08.webp',
+    'Phạm Thị Hương', '0983456789', 'APPROVED', 278, 5
+),
+(
+    'Phòng trọ bình dân kiệt Tôn Đức Thắng gần Bến xe Trung Tâm',
+    'Phòng giá sinh viên 1,45 triệu/tháng, sạch sẽ, lát gạch men sáng, có quạt treo tường và kệ bếp. Rất gần Bến xe Trung Tâm và ngã ba Huế, thuận tiện đi lại khắp thành phố.',
+    1450000, 16.0, 'K243 Tôn Đức Thắng, Hòa Minh', 2, 'PHONG_TRO',
+    'Wifi,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-09.webp',
+    'Lê Văn Nam', '0935678910', 'APPROVED', 221, 4
+),
+(
+    'Căn hộ 1 phòng ngủ tách bếp view sông Hàn đường Trần Hưng Đạo',
+    'Căn hộ 42m² tách biệt phòng khách và phòng ngủ, ban công rộng nhìn ra cầu Sông Hàn. Trang bị đầy đủ sofa, TV thông minh, bếp hồng ngoại, hút mùi, máy giặt cửa trước. Tòa nhà có bảo vệ trực 24/24 và PCCC đạt chuẩn.',
+    6800000, 42.0, '245 Trần Hưng Đạo, An Hải Tây', 4, 'CAN_HO_MINI',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Máy giặt,Thang máy,Ban công,Tủ lạnh,Khóa vân tay',
+    '/trotot/assets/img/rooms/phong-tro-10.webp',
+    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 402, 3
+),
+(
+    'Nhà nguyên căn 2 tầng 2 phòng ngủ hẻm ô tô đường Điện Biên Phủ',
+    'Nhà nguyên căn kiên cố 75m² gồm phòng khách, bếp rộng, 2 phòng ngủ đều có điều hòa, 2 WC và sân phơi tầng thượng. Hẻm thông 4.5m gần Co.opmart và công viên 29/3. Thích hợp gia đình trẻ hoặc nhóm 4 sinh viên.',
+    7500000, 75.0, '76/8 Điện Biên Phủ, Chính Gián', 3, 'NGUYEN_CAN',
+    'Điều hòa,Nóng lạnh,Wifi,Ban công,Chỗ để xe,Giờ tự do,Tủ lạnh',
+    '/trotot/assets/img/rooms/phong-tro-11.webp',
+    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 319, 2
+),
+(
+    'Phòng ở ghép cao cấp cho nữ sinh viên/văn phòng đường Lê Duẩn',
+    'Phòng rộng 30m² ở tối đa 2 bạn nữ, đã có sẵn 2 giường đơn, bàn học riêng, tủ khóa riêng. Phòng mát mẻ, có điều hòa, máy giặt dùng chung, chia điện nước theo hóa đơn nhà nước.',
+    1350000, 30.0, '19 Lê Duẩn, Hải Châu 1', 1, 'O_GHEP',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Máy giặt,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-12.webp',
+    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 198, 3
+),
+(
+    'Studio ánh sáng tự nhiên, bàn làm việc rộng gần cầu Trần Thị Lý',
+    'Thiết kế tối giản tone gỗ sáng, cửa kính lớn nhìn ra mảng xanh yên tĩnh. Trang bị ghế công thái học, wifi cáp quang riêng từng tầng, thích hợp lập trình viên hoặc freelancer. Hợp đồng linh hoạt từ 6 tháng.',
+    4600000, 32.0, '88 Chương Dương, Mỹ An', 5, 'CAN_HO_MINI',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Ban công,Thang máy,Khóa vân tay,Tủ lạnh',
+    '/trotot/assets/img/rooms/phong-tro-13.webp',
+    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 264, 2
+),
+(
+    'Phòng trọ mới có máy lạnh, sân để xe rộng khu đô thị Hòa Xuân',
+    'Đường rộng rãi nhiều cây xanh, cách trung tâm 10 phút qua cầu Nguyễn Tri Phương. Phòng có điều hòa inverter tiết kiệm điện, nóng lạnh năng lượng mặt trời, kệ bếp đá hoa cương, ra vào thẻ từ.',
+    2500000, 23.5, '142 Nguyễn Phước Lan, Hòa Xuân', 6, 'PHONG_TRO',
+    'Điều hòa,Nóng lạnh,Wifi,Chỗ để xe,Khóa vân tay,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-14.webp',
+    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 175, 2
+),
+(
+    'Phòng trọ ban công view thoáng gần ĐH Sư Phạm Kỹ Thuật',
+    'Ngay trung tâm Hải Châu, đi bộ 5 phút tới ĐH Sư Phạm Kỹ Thuật. Phòng vuông vức 20m², có gác ngủ và góc học tập riêng. Nhà xe có camera giám sát, xung quanh nhiều quán ăn sinh viên.',
+    2600000, 20.0, '41 Cao Thắng, Thanh Bình', 1, 'PHONG_TRO',
+    'Điều hòa,Wifi,Gác lửng,Ban công,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-15.webp',
+    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 243, 3
+),
+(
+    'Căn hộ dịch vụ mới 100% gần bãi biển Phạm Văn Đồng',
+    'Căn hộ hiện đại đầy đủ tiện nghi cao cấp, dọn phòng miễn phí 1 lần/tuần. Cách biển Phạm Văn Đồng 400m, thuận tiện tập thể dục và đi làm trung tâm. Có chỗ đậu xe thoải mái.',
+    5900000, 38.0, '27 Hồ Nghinh, Phước Mỹ', 4, 'CAN_HO_MINI',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Máy giặt,Thang máy,Ban công,Tủ lạnh',
+    '/trotot/assets/img/rooms/phong-tro-16.webp',
+    'Phạm Thị Hương', '0983456789', 'APPROVED', 231, 5
+),
+(
+    'Phòng trọ giá rẻ gần Khu công nghiệp Hòa Cầm, lối đi riêng',
+    'Phòng mới sơn sửa sạch đẹp, diện tích 21m² có gác lửng, phù hợp công nhân hoặc gia đình nhỏ làm việc tại KCN Hòa Cầm. Điện nước giá nhà nước, khu dân cư an ninh.',
+    1600000, 21.0, '210 Cách Mạng Tháng 8, Khuê Trung', 6, 'PHONG_TRO',
+    'Wifi,Gác lửng,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-17.webp',
+    'Lê Văn Nam', '0935678910', 'APPROVED', 184, 4
+),
+(
+    'Phòng trọ khép kín có điều hòa kiệt Hải Hồ, quận Hải Châu',
+    'Khu vực trung tâm gần nhiều trường đại học, bệnh viện và chợ Đống Đa. Phòng 19m² sạch sẽ, có sẵn điều hòa, bình nóng lạnh, gác lửng gỗ, giờ giấc tự do 24/24.',
+    2300000, 19.0, 'K18/6 Hải Hồ, Thanh Bình', 1, 'PHONG_TRO',
+    'Điều hòa,Nóng lạnh,Wifi,Gác lửng,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-18.webp',
+    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 209, 3
+),
+(
+    'Căn hộ mini khu Dương Đình Nghệ, gần cầu Sông Hàn và Vincom',
+    'Phòng rộng 33m² thiết kế trẻ trung, có tủ bếp riêng, tủ lạnh, máy giặt chung sân thượng, thang máy. Gần tuyến Võ Nguyên Giáp và Phạm Văn Đồng, rất tiện cho nhân viên văn phòng hoặc người nước ngoài.',
+    4400000, 33.0, '95 Dương Đình Nghệ, An Hải Bắc', 4, 'CAN_HO_MINI',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Thang máy,Tủ lạnh,Khóa vân tay',
+    '/trotot/assets/img/rooms/phong-tro-19.webp',
+    'Phạm Thị Hương', '0983456789', 'APPROVED', 187, 5
+),
+(
+    'Phòng studio tone gỗ ấm áp tại khu đô thị FPT City Đà Nẵng',
+    'Phòng mới bàn giao cách ĐH FPT và khu phức hợp FPT Complex chỉ 3 phút di chuyển. Nội thất gỗ sồi đồng bộ, điều hòa, nóng lạnh, ban công đón nắng sáng, môi trường cực kỳ yên tĩnh.',
+    3800000, 30.0, 'Lô 18 Khu Đô Thị FPT City, Hòa Hải', 5, 'CAN_HO_MINI',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Ban công,Chỗ để xe,Khóa vân tay',
+    '/trotot/assets/img/rooms/phong-tro-20.webp',
+    'Phạm Thị Hương', '0983456789', 'APPROVED', 295, 5
+),
+(
+    'Nhà nguyên căn 3 phòng ngủ gần biển Sơn Trà, đường Võ Nguyên Giáp',
+    'Nhà mặt kiệt lớn 60m² gồm 1 trệt 1 lầu, 3 phòng ngủ máy lạnh, phòng khách rộng và bếp đầy đủ tủ kệ. Phù hợp gia đình đông người hoặc nhóm bạn đi làm thuê lâu dài.',
+    8200000, 60.0, '140/12 Võ Nguyên Giáp, Mân Thái', 4, 'NGUYEN_CAN',
+    'Điều hòa,Nóng lạnh,Wifi,Ban công,Chỗ để xe,Máy giặt,Tủ lạnh',
+    '/trotot/assets/img/rooms/phong-tro-21.webp',
+    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 228, 2
+),
+(
+    'Phòng trọ mới có kệ bếp đá, tủ lạnh mini đường Lê Độ Thanh Khê',
+    'Phòng 22m² ngay trung tâm Thanh Khê gần biển Nguyễn Tất Thành. Đã trang bị sẵn kệ bếp riêng, điều hòa, nóng lạnh, wifi mạnh. Chủ nhà thân thiện, hỗ trợ đăng ký tạm trú.',
+    2400000, 22.0, '134 Lê Độ, Chính Gián', 3, 'PHONG_TRO',
+    'Điều hòa,Nóng lạnh,Wifi,Tủ lạnh,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-22.webp',
+    'Lê Văn Nam', '0935678910', 'APPROVED', 162, 4
+),
+(
+    'Tìm nam ở ghép phòng rộng 26m² gần cổng ĐH Bách Khoa Đà Nẵng',
+    'Hiện phòng có 1 bạn sinh viên năm 3 Bách Khoa ở gọn gàng, sạch sẽ, cần tìm thêm 1 bạn nam ở ghép chia sẻ tiền phòng. Phòng có gác lửng, wifi, để xe miễn phí, điện 3.5k/số.',
+    950000, 26.0, 'K12 Ngô Sĩ Liên, Hòa Khánh Bắc', 2, 'O_GHEP',
+    'Wifi,Gác lửng,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-23.webp',
+    'Lê Văn Nam', '0935678910', 'APPROVED', 153, 4
+),
+(
+    'Phòng trọ cao cấp đường Ông Ích Khiêm, trung tâm quận Hải Châu',
+    'Phòng mới sửa rộng 26m², nội thất cơ bản gồm giường, tủ đồ, máy lạnh, kệ bếp nhỏ. Khu dân cư yên tĩnh gần chợ Cồn và siêu thị BigC/GO!. Lối đi riêng hoàn toàn.',
+    3400000, 26.0, '215/4 Ông Ích Khiêm, Hải Châu 2', 1, 'PHONG_TRO',
+    'Điều hòa,Nóng lạnh,Wifi,Nội thất đầy đủ,Khóa vân tay,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-24.webp',
+    'Trần Thị Thu Thảo', '0914876543', 'APPROVED', 214, 3
+),
+(
+    'Phòng trọ ban công phơi đồ riêng đường Bùi Tá Hán, Ngũ Hành Sơn',
+    'Cách đường Ngũ Hành Sơn 100m, tiện di chuyển ĐH Kinh Tế và biển Mỹ Khê. Phòng 25m² có điều hòa, nóng lạnh, ban công riêng, chỗ để xe có bảo vệ trông coi.',
+    2900000, 25.0, '112 Bùi Tá Hán, Khuê Mỹ', 5, 'PHONG_TRO',
+    'Điều hòa,Nóng lạnh,Wifi,Ban công,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-25.webp',
+    'Phạm Thị Hương', '0983456789', 'APPROVED', 176, 5
+),
+(
+    'Nhà nguyên căn 2 phòng ngủ sân rộng gần cầu Cẩm Lệ, Ông Ích Đường',
+    'Nhà cấp 4 có gác lửng rộng 80m², sân trước đậu được nhiều xe máy và ô tô nhỏ. 2 phòng ngủ riêng biệt, bếp rộng, khu vực thoáng mát phù hợp hộ gia đình ở lâu dài.',
+    7200000, 80.0, '46 Ông Ích Đường, Hòa Thọ Đông', 6, 'NGUYEN_CAN',
+    'Điều hòa,Nóng lạnh,Wifi,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-26.webp',
+    'Nguyễn Minh Hoàng', '0905234567', 'APPROVED', 148, 2
+),
+(
+    'Phòng trọ giá rẻ đường Hà Huy Tập quận Thanh Khê (tin chờ duyệt)',
+    'Phòng 17m² sạch sẽ, gần công viên và chợ Thanh Khê, giờ giấc tự do, wifi miễn phí. Phù hợp sinh viên hoặc người đi làm độc thân cần tiết kiệm chi phí.',
+    1750000, 17.0, '58/14 Hà Huy Tập, Hòa Khê', 3, 'PHONG_TRO',
+    'Wifi,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-27.webp',
+    'Lê Văn Nam', '0935678910', 'PENDING', 15, 4
+),
+(
+    'Phòng trọ sinh viên đường Ngô Quyền quận Sơn Trà (tin chờ duyệt)',
+    'Phòng 20m² mới quét vôi sạch sẽ, gần cầu Sông Hàn và chợ Nại Hiên Đông, có chỗ để xe riêng và camera an ninh.',
+    2100000, 20.0, 'K62 Ngô Quyền, An Hải Bắc', 4, 'PHONG_TRO',
+    'Nóng lạnh,Wifi,Chỗ để xe,Giờ tự do',
+    '/trotot/assets/img/rooms/phong-tro-28.jpg',
+    'Phạm Thị Hương', '0983456789', 'PENDING', 9, 5
+);
+
 INSERT INTO bookings (room_id, visitor_name, visitor_phone, visit_date, guests, note, status) VALUES
 (1, 'Lê Quốc Bảo', '0935112233', DATE_ADD(CURDATE(), INTERVAL 1 DAY), 2, 'Xem phòng khoảng 17h chiều sau giờ học', 'PENDING'),
-(2, 'Phạm Ngọc Anh', '0988445566', DATE_ADD(CURDATE(), INTERVAL 2 DAY), 1, 'Muốn thuê lâu dài từ tháng sau', 'CONFIRMED');
+(3, 'Phạm Ngọc Anh', '0988445566', DATE_ADD(CURDATE(), INTERVAL 2 DAY), 1, 'Muốn thuê lâu dài từ tháng sau', 'CONFIRMED'),
+(4, 'Trần Đức Huy', '0905778899', DATE_ADD(CURDATE(), INTERVAL 1 DAY), 2, 'Hẹn xem phòng lúc 10h sáng cuối tuần', 'PENDING');
+
+-- Phân bổ thời gian đăng tin tự nhiên theo thứ tự mới nhất
+UPDATE rooms SET created_at = DATE_SUB(NOW(), INTERVAL (id - 1) HOUR) WHERE id <= 5;
+UPDATE rooms SET created_at = DATE_SUB(NOW(), INTERVAL ((id - 1) * 6) HOUR) WHERE id > 5;
+
+-- Gắn bộ ảnh các góc chụp thật của cùng một phòng trọ (tin 1 ảnh giữ rỗng để chỉ hiện 1 ảnh)
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-04-2.webp,/trotot/assets/img/rooms/phong-tro-04-3.webp' WHERE id = 4;
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-06-2.webp,/trotot/assets/img/rooms/phong-tro-06-3.webp' WHERE id = 6;
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-08-2.webp,/trotot/assets/img/rooms/phong-tro-08-3.webp' WHERE id = 8;
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-10-2.webp,/trotot/assets/img/rooms/phong-tro-10-3.webp' WHERE id = 10;
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-12-2.webp,/trotot/assets/img/rooms/phong-tro-12-3.webp' WHERE id = 12;
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-13-2.webp,/trotot/assets/img/rooms/phong-tro-13-3.webp' WHERE id = 13;
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-15-2.webp' WHERE id = 15;
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-22-2.webp,/trotot/assets/img/rooms/phong-tro-22-3.webp' WHERE id = 22;
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-23-2.webp,/trotot/assets/img/rooms/phong-tro-23-3.webp' WHERE id = 23;
+UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-24-2.webp' WHERE id = 24;

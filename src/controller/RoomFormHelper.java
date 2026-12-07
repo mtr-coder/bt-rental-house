@@ -7,8 +7,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -28,8 +30,7 @@ final class RoomFormHelper {
     private static final Set<String> VALID_STATUSES = new HashSet<>(Arrays.asList(
         "PENDING", "APPROVED", "RENTED", "HIDDEN"
     ));
-    private static final String DEFAULT_IMAGE =
-        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80";
+    private static final String DEFAULT_IMAGE = "/trotot/assets/img/rooms/phong-tro-01.jpg";
 
     private RoomFormHelper() {}
 
@@ -116,64 +117,74 @@ final class RoomFormHelper {
             return "Số điện thoại liên hệ không hợp lệ (10–11 chữ số, bắt đầu bằng 0).";
         }
 
-        // Xử lý ảnh: ưu tiên file upload (nếu có), sau đó URL hợp lệ, cuối cùng giữ nguyên/mặc định
-        String uploadedPath = handleOptionalImageUpload(request);
-        if ("INVALID_FILE".equals(uploadedPath)) {
-            return "File ảnh không hợp lệ. Chỉ chấp nhận định dạng JPG, PNG hoặc WEBP (tối đa 3MB).";
+        // Xử lý ảnh: ưu tiên file upload (1 hoặc nhiều ảnh cùng phòng), sau đó URL hợp lệ, cuối cùng giữ nguyên/mặc định
+        List<String> uploadedPaths = handleOptionalImageUploads(request);
+        if (uploadedPaths != null && uploadedPaths.size() == 1 && "INVALID_FILE".equals(uploadedPaths.get(0))) {
+            return "File ảnh không hợp lệ. Chỉ chấp nhận định dạng JPG, PNG hoặc WEBP (tối đa 3MB mỗi ảnh).";
         }
-        if (uploadedPath != null) {
-            room.setImageUrl(uploadedPath);
+        if (uploadedPaths != null && !uploadedPaths.isEmpty()) {
+            room.setImageUrl(uploadedPaths.get(0));
+            room.setGalleryUrls(uploadedPaths.size() > 1
+                ? String.join(",", uploadedPaths.subList(1, uploadedPaths.size()))
+                : "");
         } else if (!imageUrlInput.isEmpty()) {
             if (!HtmlSanitizer.isSafeImageUrl(imageUrlInput)) {
                 return "Đường dẫn ảnh phải bắt đầu bằng https:// hoặc http://.";
             }
+            if (!imageUrlInput.equals(room.getImageUrl())) {
+                room.setGalleryUrls("");
+            }
             room.setImageUrl(imageUrlInput);
         } else if (room.getImageUrl() == null || room.getImageUrl().isEmpty()) {
             room.setImageUrl(DEFAULT_IMAGE);
+            room.setGalleryUrls("");
         }
 
         return null;
     }
 
-    private static String handleOptionalImageUpload(HttpServletRequest request)
+    private static List<String> handleOptionalImageUploads(HttpServletRequest request)
             throws IOException, ServletException {
         String contentType = request.getContentType();
         if (contentType == null || !contentType.toLowerCase().startsWith("multipart/")) {
             return null;
         }
-        Part part = request.getPart("imageFile");
-        if (part == null || part.getSize() == 0) {
-            return null;
-        }
-        if (part.getSize() > 3 * 1024 * 1024) {
-            return "INVALID_FILE";
-        }
-
-        // Kiểm tra Magic Bytes thực tế của file ảnh (chống giả mạo đuôi file .jsp/.exe)
-        byte[] header = new byte[12];
-        int read;
-        try (InputStream is = part.getInputStream()) {
-            read = is.read(header);
-        }
-        String ext = detectImageExtension(header, read);
-        if (ext == null) {
-            return "INVALID_FILE";
-        }
-
+        List<String> savedPaths = new ArrayList<>();
         String uploadsDir = request.getServletContext().getRealPath("/uploads");
-        if (uploadsDir == null) {
-            return null;
+        File dir = uploadsDir != null ? new File(uploadsDir) : null;
+        if (dir != null && !dir.exists() && !dir.mkdirs()) {
+            dir = null;
         }
-        File dir = new File(uploadsDir);
-        if (!dir.exists() && !dir.mkdirs()) {
-            return null;
+
+        for (Part part : request.getParts()) {
+            if (!"imageFile".equals(part.getName()) || part.getSize() == 0) {
+                continue;
+            }
+            if (part.getSize() > 3 * 1024 * 1024) {
+                return Arrays.asList("INVALID_FILE");
+            }
+            byte[] header = new byte[12];
+            int read;
+            try (InputStream is = part.getInputStream()) {
+                read = is.read(header);
+            }
+            String ext = detectImageExtension(header, read);
+            if (ext == null) {
+                return Arrays.asList("INVALID_FILE");
+            }
+            if (dir != null) {
+                String fileName = UUID.randomUUID().toString() + ext;
+                File target = new File(dir, fileName);
+                try (InputStream is = part.getInputStream()) {
+                    Files.copy(is, target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                }
+                savedPaths.add(request.getContextPath() + "/uploads/" + fileName);
+                if (savedPaths.size() >= 5) {
+                    break;
+                }
+            }
         }
-        String fileName = UUID.randomUUID().toString() + ext;
-        File target = new File(dir, fileName);
-        try (InputStream is = part.getInputStream()) {
-            Files.copy(is, target.toPath(), StandardCopyOption.REPLACE_EXISTING);
-        }
-        return request.getContextPath() + "/uploads/" + fileName;
+        return savedPaths;
     }
 
     private static String detectImageExtension(byte[] b, int len) {

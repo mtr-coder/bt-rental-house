@@ -12,6 +12,7 @@ public class User implements Serializable {
     private String fullName;
     private String phone;
     private String email;
+    private String avatarUrl;
     private String role;   // USER, ADMIN
     private String status; // ACTIVE, LOCKED
     private Timestamp createdAt;
@@ -33,6 +34,9 @@ public class User implements Serializable {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }

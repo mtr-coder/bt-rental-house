@@ -49,6 +49,7 @@ public final class HtmlSanitizer {
         return lower.startsWith("https://")
             || lower.startsWith("http://")
             || lower.startsWith("/uploads/")
-            || lower.startsWith("uploads/");
+            || lower.startsWith("uploads/")
+            || lower.contains("/assets/img/");
     }
 }

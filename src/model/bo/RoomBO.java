@@ -14,14 +14,18 @@ public class RoomBO {
     private final RoomDAO roomDAO = new RoomDAO();
 
     public List<Room> searchPublic(String keyword, Integer districtId, String roomType,
-                                   Long minPrice, Long maxPrice, Double minArea,
+                                   Long minPrice, Long maxPrice, Double minArea, Double maxArea,
                                    String sort, int page, int pageSize) throws SQLException {
-        return roomDAO.searchPublic(keyword, districtId, roomType, minPrice, maxPrice, minArea, sort, page, pageSize);
+        return roomDAO.searchPublic(keyword, districtId, roomType, minPrice, maxPrice, minArea, maxArea, sort, page, pageSize);
     }
 
     public int countPublic(String keyword, Integer districtId, String roomType,
-                           Long minPrice, Long maxPrice, Double minArea) throws SQLException {
-        return roomDAO.countPublic(keyword, districtId, roomType, minPrice, maxPrice, minArea);
+                           Long minPrice, Long maxPrice, Double minArea, Double maxArea) throws SQLException {
+        return roomDAO.countPublic(keyword, districtId, roomType, minPrice, maxPrice, minArea, maxArea);
+    }
+
+    public List<Room> findLatestPublic(int limit) throws SQLException {
+        return roomDAO.findLatestPublic(limit);
     }
 
     public List<Room> searchAdmin(String keyword, String status, Integer districtId) throws SQLException {

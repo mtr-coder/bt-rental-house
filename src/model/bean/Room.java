@@ -3,9 +3,12 @@ package model.bean;
 import java.io.Serializable;
 import java.sql.Timestamp;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class Room implements Serializable {
@@ -22,12 +25,14 @@ public class Room implements Serializable {
     private String roomType; // PHONG_TRO, CAN_HO_MINI, NGUYEN_CAN, O_GHEP
     private String amenities;
     private String imageUrl;
+    private String galleryUrls;
     private String contactName;
     private String contactPhone;
     private String status;   // PENDING, APPROVED, RENTED, HIDDEN
     private int views;
     private int ownerId;
     private String ownerName;
+    private String ownerAvatar;
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
@@ -64,6 +69,9 @@ public class Room implements Serializable {
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 
+    public String getGalleryUrls() { return galleryUrls; }
+    public void setGalleryUrls(String galleryUrls) { this.galleryUrls = galleryUrls; }
+
     public String getContactName() { return contactName; }
     public void setContactName(String contactName) { this.contactName = contactName; }
 
@@ -81,6 +89,9 @@ public class Room implements Serializable {
 
     public String getOwnerName() { return ownerName; }
     public void setOwnerName(String ownerName) { this.ownerName = ownerName; }
+
+    public String getOwnerAvatar() { return ownerAvatar; }
+    public void setOwnerAvatar(String ownerAvatar) { this.ownerAvatar = ownerAvatar; }
 
     public Timestamp getCreatedAt() { return createdAt; }
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
@@ -126,5 +137,21 @@ public class Room implements Serializable {
             .map(String::trim)
             .filter(s -> !s.isEmpty())
             .collect(Collectors.toList());
+    }
+
+    public List<String> getGalleryList() {
+        Set<String> urls = new LinkedHashSet<>();
+        if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+            urls.add(imageUrl.trim());
+        }
+        if (galleryUrls != null && !galleryUrls.trim().isEmpty()) {
+            for (String item : galleryUrls.split(",")) {
+                String trimmed = item.trim();
+                if (!trimmed.isEmpty()) {
+                    urls.add(trimmed);
+                }
+            }
+        }
+        return urls.isEmpty() ? Collections.emptyList() : new ArrayList<>(urls);
     }
 }

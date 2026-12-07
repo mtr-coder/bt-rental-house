@@ -17,7 +17,7 @@ import javax.servlet.http.HttpServletResponse;
  */
 public class HomeServlet extends HttpServlet {
 
-    private static final int PAGE_SIZE = 8;
+    private static final int PAGE_SIZE = 7;
     private final RoomBO roomBO = new RoomBO();
     private final DistrictBO districtBO = new DistrictBO();
 
@@ -28,7 +28,9 @@ public class HomeServlet extends HttpServlet {
         Integer districtId = parseIntOrNull(request.getParameter("districtId"));
         String roomType = trimOrNull(request.getParameter("roomType"));
         String priceRange = trimOrNull(request.getParameter("priceRange"));
+        String areaRange = trimOrNull(request.getParameter("areaRange"));
         Double minArea = parseDoubleOrNull(request.getParameter("minArea"));
+        Double maxArea = null;
         String sort = trimOrNull(request.getParameter("sort"));
         if (sort == null) {
             sort = "newest";
@@ -59,17 +61,40 @@ public class HomeServlet extends HttpServlet {
             }
         }
 
+        if (areaRange != null) {
+            switch (areaRange) {
+                case "under20":
+                    maxArea = 20.0;
+                    break;
+                case "20to30":
+                    minArea = 20.0;
+                    maxArea = 30.0;
+                    break;
+                case "30to50":
+                    minArea = 30.0;
+                    maxArea = 50.0;
+                    break;
+                case "over50":
+                    minArea = 50.0;
+                    break;
+                default:
+                    break;
+            }
+        }
+
         try {
             List<District> districts = districtBO.findAllWithCounts();
-            int totalRooms = roomBO.countPublic(keyword, districtId, roomType, minPrice, maxPrice, minArea);
+            int totalRooms = roomBO.countPublic(keyword, districtId, roomType, minPrice, maxPrice, minArea, maxArea);
             int totalPages = Math.max(1, (int) Math.ceil(totalRooms / (double) PAGE_SIZE));
             if (page > totalPages) page = totalPages;
 
             List<Room> rooms = roomBO.searchPublic(
-                keyword, districtId, roomType, minPrice, maxPrice, minArea, sort, page, PAGE_SIZE);
+                keyword, districtId, roomType, minPrice, maxPrice, minArea, maxArea, sort, page, PAGE_SIZE);
+            List<Room> latestRooms = roomBO.findLatestPublic(5);
 
             request.setAttribute("districts", districts);
             request.setAttribute("rooms", rooms);
+            request.setAttribute("latestRooms", latestRooms);
             request.setAttribute("totalRooms", totalRooms);
             request.setAttribute("currentPage", page);
             request.setAttribute("totalPages", totalPages);
@@ -78,6 +103,7 @@ public class HomeServlet extends HttpServlet {
             request.setAttribute("districtId", districtId);
             request.setAttribute("roomType", roomType != null ? roomType : "");
             request.setAttribute("priceRange", priceRange != null ? priceRange : "");
+            request.setAttribute("areaRange", areaRange != null ? areaRange : "");
             request.setAttribute("minArea", minArea);
             request.setAttribute("sort", sort);
 

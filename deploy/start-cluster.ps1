@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference = "Stop"
+﻿[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$ErrorActionPreference = "Stop"
 
 $TomcatHome  = "C:\xampp\tomcat"
 $ClusterRoot = "C:\xampp\trotot-cluster"

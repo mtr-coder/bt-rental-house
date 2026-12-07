@@ -1,0 +1,13 @@
+<svg class="brand-logo-svg" viewBox="0 0 176 34" width="140" height="27" role="img" aria-label="TroTot">
+    <g transform="translate(9, 1) skewX(-11)">
+        <%-- TRO (#FF6200 - cam rực rỡ) --%>
+        <path fill="#FF6200" d="M -4,3.5 H 24 V 10.3 H 16.5 V 30.5 H 9.1 V 10.3 H 2.8 Q 1.0,6.5 -4,3.5 Z"/>
+        <path fill="#FF6200" fill-rule="evenodd" d="M 25.5,3.5 H 41.0 C 47.6,3.5 50.8,7.0 50.8,12.2 C 50.8,16.4 48.2,19.4 43.8,20.3 L 51.2,30.5 H 43.0 L 36.2,20.6 H 32.9 V 30.5 H 25.5 Z M 32.9,9.6 V 15.6 H 39.8 C 42.4,15.6 43.6,14.3 43.6,12.6 C 43.6,10.8 42.4,9.6 39.8,9.6 Z"/>
+        <path fill="#FF6200" fill-rule="evenodd" d="M 64.7,3.5 H 68.7 A 11.5,11.5 0 0 1 80.2,15 V 19 A 11.5,11.5 0 0 1 68.7,30.5 H 64.7 A 11.5,11.5 0 0 1 53.2,19 V 15 A 11.5,11.5 0 0 1 64.7,3.5 Z M 65.7,10.1 H 67.7 A 5.5,5.5 0 0 1 73.2,15.6 V 18.4 A 5.5,5.5 0 0 1 67.7,23.9 H 65.7 A 5.5,5.5 0 0 1 60.2,18.4 V 15.6 A 5.5,5.5 0 0 1 65.7,10.1 Z"/>
+        <%-- TOT (#FFAC00 - vàng hổ phách với dấu tích trắng trong chữ O) --%>
+        <path fill="#FFAC00" d="M 81.8,3.5 H 107.8 V 10.3 H 99.6 V 30.5 H 92.2 V 10.3 H 86.2 Q 84.5,6.5 81.8,3.5 Z"/>
+        <rect x="108.5" y="3.5" width="27" height="27" rx="11.5" fill="#FFAC00"/>
+        <path d="M 115.2,17.5 L 120.4,22.9 L 130.6,11.2" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path fill="#FFAC00" d="M 136.5,3.5 H 164.0 V 10.3 H 154.0 V 30.5 H 146.6 V 10.3 H 140.8 Q 139.0,6.5 136.5,3.5 Z"/>
+    </g>
+</svg>

@@ -16,7 +16,7 @@ import javax.servlet.http.HttpServletResponse;
 @MultipartConfig(
     fileSizeThreshold = 1024 * 512,
     maxFileSize = 3 * 1024 * 1024,
-    maxRequestSize = 5 * 1024 * 1024
+    maxRequestSize = 15 * 1024 * 1024
 )
 public class RoomCreateServlet extends HttpServlet {
 

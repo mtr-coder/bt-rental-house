@@ -52,9 +52,11 @@ public class RoomDetailServlet extends HttpServlet {
             room.setViews(room.getViews() + 1);
 
             List<Room> relatedRooms = roomBO.findRelated(room.getDistrictId(), room.getId(), 4);
+            List<Room> latestRooms = roomBO.findLatestPublic(5);
 
             request.setAttribute("room", room);
             request.setAttribute("relatedRooms", relatedRooms);
+            request.setAttribute("latestRooms", latestRooms);
             request.setAttribute("canManage", canManage);
             request.getRequestDispatcher("/WEB-INF/views/room-detail.jsp").forward(request, response);
         } catch (SQLException e) {

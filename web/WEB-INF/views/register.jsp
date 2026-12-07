@@ -1,12 +1,12 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<c:set var="pageTitle" value="Đăng ký thành viên — TroTot" scope="request"/>
+<c:set var="pageTitle" value="Đăng ký tài khoản — TroTot" scope="request"/>
 <%@ include file="fragments/header.jsp" %>
 
 <div class="auth-center">
     <div class="auth-panel" style="max-width:500px;">
-        <h1>Trở thành thành viên</h1>
-        <p class="sub">Đăng tin cho thuê phòng miễn phí và tiếp nhận lịch hẹn xem phòng trực tuyến.</p>
+        <h1>Tạo tài khoản mới</h1>
+        <p class="sub">Đăng ký tài khoản miễn phí để đăng tin cho thuê phòng tại Đà Nẵng.</p>
 
         <c:if test="${not empty error}">
             <div class="alert alert-danger"><c:out value="${error}"/></div>
@@ -53,12 +53,12 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-accent btn-block" style="padding:12px; font-size:15px; margin-top:8px;">Tạo tài khoản</button>
+            <button type="submit" class="btn btn-accent btn-block" style="height:42px; font-size:14.5px; margin-top:6px;">Đăng ký tài khoản</button>
         </form>
 
-        <p style="text-align:center; margin:20px 0 0; font-size:13.5px; color:var(--ink-muted);">
+        <p style="text-align:center; margin:18px 0 0; font-size:13.5px; color:var(--ink-secondary);">
             Đã có tài khoản?
-            <a href="${pageContext.request.contextPath}/login" style="color:var(--ink); font-weight:600; text-decoration:underline;">Đăng nhập</a>
+            <a href="${pageContext.request.contextPath}/login" style="color:var(--blue); font-weight:600;">Đăng nhập ngay</a>
         </p>
     </div>
 </div>
