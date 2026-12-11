@@ -1,6 +1,8 @@
 package controller;
 
+import model.bo.ChatBO;
 import model.bo.RoomBO;
+import model.bean.ChatMessage;
 import model.bean.Room;
 import model.bean.User;
 import java.io.IOException;
@@ -19,6 +21,7 @@ import javax.servlet.http.HttpSession;
 public class RoomDetailServlet extends HttpServlet {
 
     private final RoomBO roomBO = new RoomBO();
+    private final ChatBO chatBO = new ChatBO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -53,10 +56,16 @@ public class RoomDetailServlet extends HttpServlet {
 
             List<Room> relatedRooms = roomBO.findRelated(room.getDistrictId(), room.getId(), 4);
             List<Room> latestRooms = roomBO.findLatestPublic(5);
+            List<ChatMessage> chatMessages = (currentUser != null && currentUser.getId() != room.getOwnerId() && !currentUser.isAdmin())
+                    ? chatBO.findByRoomAndPeer(id, currentUser.getId())
+                    : java.util.Collections.emptyList();
+            int ownerRoomCount = chatBO.countOwnerActiveRooms(room.getOwnerId());
 
             request.setAttribute("room", room);
             request.setAttribute("relatedRooms", relatedRooms);
             request.setAttribute("latestRooms", latestRooms);
+            request.setAttribute("chatMessages", chatMessages);
+            request.setAttribute("ownerRoomCount", ownerRoomCount);
             request.setAttribute("canManage", canManage);
             request.getRequestDispatcher("/WEB-INF/views/room-detail.jsp").forward(request, response);
         } catch (SQLException e) {

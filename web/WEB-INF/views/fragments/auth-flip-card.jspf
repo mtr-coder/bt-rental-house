@@ -1,0 +1,132 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<div class="messeeji-login-page" data-auth-ctx="${pageContext.request.contextPath}">
+    <c:if test="${not empty sessionScope.flashSuccess}">
+        <div class="auth-floating-data" hidden data-type="success" data-msg="<c:out value='${sessionScope.flashSuccess}'/>"></div>
+        <c:remove var="flashSuccess" scope="session"/>
+    </c:if>
+    <c:if test="${not empty sessionScope.flashWarning}">
+        <div class="auth-floating-data" hidden data-type="error" data-msg="<c:out value='${sessionScope.flashWarning}'/>"></div>
+        <c:remove var="flashWarning" scope="session"/>
+    </c:if>
+    <c:if test="${not empty error}">
+        <div class="auth-floating-data" hidden data-type="error" data-msg="<c:out value='${error}'/>"></div>
+    </c:if>
+
+    <div id="authFlipScene" class="auth-flip-scene ${authMode == 'register' ? 'is-register' : 'is-login'}">
+        <div id="authFlipCard" class="auth-flip-card ${authMode == 'register' ? 'is-flipped' : ''}">
+
+            <!-- MẶT TRƯỚC: ĐĂNG NHẬP -->
+            <div class="auth-card-face auth-card-front">
+                <form class="form" action="${pageContext.request.contextPath}/login" method="post" autocomplete="on">
+                    <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+
+                    <div class="title">
+                        <span class="title-text">Đăng nhập</span>
+                    </div>
+
+                    <div class="group material-group">
+                        <input type="text" id="loginUsername" name="username" class="material-input"
+                               value="<c:out value='${authMode == "login" ? username : ""}'/>"
+                               required autocomplete="username" placeholder=" ">
+                        <span class="bar"></span>
+                        <label class="material-label" for="loginUsername">Tên đăng nhập</label>
+                    </div>
+
+                    <div class="group material-group password-group">
+                        <input type="password" id="loginPassword" name="password" class="material-input password-field"
+                               required autocomplete="current-password" placeholder=" ">
+                        <span class="bar"></span>
+                        <label class="material-label" for="loginPassword">Mật khẩu</label>
+                        <button type="button" class="password-toggle-btn" data-target="loginPassword" aria-label="Hiện/ẩn mật khẩu">
+                            <i class="fi fi-br-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="auth-bottom-group">
+                        <button type="submit" class="modern-submit-btn">Đăng nhập</button>
+                        <div class="footer-register">
+                            <span>Chưa có tài khoản?</span>
+                            <a href="${pageContext.request.contextPath}/register" class="flip-trigger-link" data-flip-to="register">Tạo tài khoản mới</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- MẶT SAU: ĐĂNG KÝ -->
+            <div class="auth-card-face auth-card-back">
+                <form class="form" action="${pageContext.request.contextPath}/register" method="post" autocomplete="on">
+                    <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+
+                    <div class="title">
+                        <span class="title-text">Tạo tài khoản</span>
+                    </div>
+
+                    <div class="auth-reg-row2">
+                        <div class="group material-group">
+                            <input type="text" id="regUsername" name="username" class="material-input"
+                                   value="<c:out value='${authMode == "register" ? username : ""}'/>"
+                                   required pattern="[a-zA-Z0-9_]{4,30}" placeholder=" ">
+                            <span class="bar"></span>
+                            <label class="material-label" for="regUsername">Tên đăng nhập *</label>
+                        </div>
+
+                        <div class="group material-group">
+                            <input type="tel" id="regPhone" name="phone" class="material-input"
+                                   value="<c:out value='${authMode == "register" ? phone : ""}'/>"
+                                   required pattern="0[0-9]{9,10}" placeholder=" ">
+                            <span class="bar"></span>
+                            <label class="material-label" for="regPhone">Số điện thoại *</label>
+                        </div>
+                    </div>
+
+                    <div class="group material-group">
+                        <input type="text" id="regFullName" name="fullName" class="material-input"
+                               value="<c:out value='${authMode == "register" ? fullName : ""}'/>"
+                               required placeholder=" ">
+                        <span class="bar"></span>
+                        <label class="material-label" for="regFullName">Họ và tên *</label>
+                    </div>
+
+                    <div class="group material-group">
+                        <input type="email" id="regEmail" name="email" class="material-input"
+                               value="<c:out value='${authMode == "register" ? email : ""}'/>"
+                               required placeholder=" ">
+                        <span class="bar"></span>
+                        <label class="material-label" for="regEmail">Địa chỉ email *</label>
+                    </div>
+
+                    <div class="auth-reg-row2">
+                        <div class="group material-group password-group">
+                            <input type="password" id="regPassword" name="password" class="material-input password-field"
+                                   required minlength="8" placeholder=" ">
+                            <span class="bar"></span>
+                            <label class="material-label" for="regPassword">Mật khẩu *</label>
+                            <button type="button" class="password-toggle-btn" data-target="regPassword" aria-label="Hiện/ẩn mật khẩu">
+                                <i class="fi fi-br-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <div class="group material-group password-group">
+                            <input type="password" id="regConfirmPassword" name="confirmPassword" class="material-input password-field"
+                                   required minlength="8" placeholder=" ">
+                            <span class="bar"></span>
+                            <label class="material-label" for="regConfirmPassword">Nhập lại *</label>
+                            <button type="button" class="password-toggle-btn" data-target="regConfirmPassword" aria-label="Hiện/ẩn mật khẩu">
+                                <i class="fi fi-br-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="auth-bottom-group">
+                        <button type="submit" class="modern-submit-btn">Đăng ký tài khoản</button>
+                        <div class="footer-register">
+                            <span>Đã có tài khoản?</span>
+                            <a href="${pageContext.request.contextPath}/login" class="flip-trigger-link" data-flip-to="login">Đăng nhập ngay</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>

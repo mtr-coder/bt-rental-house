@@ -10,7 +10,7 @@
         <div class="inner-head">
             <div>
                 <h1>Quản lý tin đăng của tôi</h1>
-                <p>Theo dõi trạng thái tin phòng cho thuê và xử lý lịch hẹn xem phòng từ khách.</p>
+                <p>Quản lý và theo dõi trạng thái các tin phòng trọ bạn đã đăng.</p>
             </div>
             <a href="${pageContext.request.contextPath}/user/room/create" class="btn btn-accent">+ Đăng tin phòng mới</a>
         </div>
@@ -79,74 +79,6 @@
                                                     <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
                                                 </form>
                                             </div>
-                                        </td>
-                                    </tr>
-                                </c:forEach>
-                            </tbody>
-                        </table>
-                    </div>
-                </c:otherwise>
-            </c:choose>
-        </div>
-
-        <div class="table-card">
-            <div class="table-card-head">
-                <h2>Lịch hẹn xem phòng từ khách (${bookings.size()})</h2>
-            </div>
-            <c:choose>
-                <c:when test="${empty bookings}">
-                    <div style="padding:32px 20px; text-align:center; color:var(--ink-muted);">
-                        Chưa có yêu cầu đặt lịch xem phòng nào.
-                    </div>
-                </c:when>
-                <c:otherwise>
-                    <div class="table-wrap">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Khách hẹn</th>
-                                    <th>Phòng quan tâm</th>
-                                    <th>Ngày xem / Số người</th>
-                                    <th>Ghi chú</th>
-                                    <th>Trạng thái</th>
-                                    <th style="text-align:right;">Xử lý</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <c:forEach var="b" items="${bookings}">
-                                    <tr>
-                                        <td>
-                                            <div style="font-weight:600; color:var(--ink);"><c:out value="${b.visitorName}"/></div>
-                                            <a href="tel:<c:out value='${b.visitorPhone}'/>" style="font-size:12.5px; color:var(--blue);"><c:out value="${b.visitorPhone}"/></a>
-                                        </td>
-                                        <td>
-                                            <a href="${pageContext.request.contextPath}/room?id=${b.roomId}" style="color:var(--ink); font-weight:500;">
-                                                <c:out value="${b.roomTitle}"/>
-                                            </a>
-                                        </td>
-                                        <td class="tabular-nums">
-                                            <div><fmt:formatDate value="${b.visitDate}" pattern="dd/MM/yyyy"/></div>
-                                            <div style="font-size:12px; color:var(--ink-muted);">${b.guests} người</div>
-                                        </td>
-                                        <td><c:out value="${not empty b.note ? b.note : '—'}"/></td>
-                                        <td><span class="status-text ${b.status.toLowerCase()}"><c:out value="${b.statusLabel}"/></span></td>
-                                        <td style="text-align:right;">
-                                            <c:if test="${b.status == 'PENDING'}">
-                                                <div class="action-group" style="justify-content:flex-end;">
-                                                    <form action="${pageContext.request.contextPath}/booking" method="post" class="inline-form">
-                                                        <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
-                                                        <input type="hidden" name="id" value="${b.id}">
-                                                        <input type="hidden" name="action" value="confirm">
-                                                        <button type="submit" class="btn btn-success btn-sm">Xác nhận</button>
-                                                    </form>
-                                                    <form action="${pageContext.request.contextPath}/booking" method="post" class="inline-form">
-                                                        <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
-                                                        <input type="hidden" name="id" value="${b.id}">
-                                                        <input type="hidden" name="action" value="cancel">
-                                                        <button type="submit" class="btn btn-danger btn-sm">Từ chối</button>
-                                                    </form>
-                                                </div>
-                                            </c:if>
                                         </td>
                                     </tr>
                                 </c:forEach>

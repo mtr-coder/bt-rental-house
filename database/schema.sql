@@ -10,7 +10,7 @@ CREATE DATABASE IF NOT EXISTS trotot_db
 USE trotot_db;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS bookings;
+DROP TABLE IF EXISTS chat_messages;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS rooms;
 DROP TABLE IF EXISTS districts;
@@ -84,20 +84,23 @@ CREATE TABLE audit_logs (
     INDEX idx_audit_action (action)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Bảng lịch hẹn xem phòng (Bookings)
-CREATE TABLE bookings (
+-- 5. Bảng tin nhắn chat trực tiếp giữa khách thuê và chủ phòng
+CREATE TABLE chat_messages (
     id INT AUTO_INCREMENT PRIMARY KEY,
     room_id INT NOT NULL,
-    visitor_name VARCHAR(100) NOT NULL,
-    visitor_phone VARCHAR(20) NOT NULL,
-    visit_date DATE NOT NULL,
-    guests INT NOT NULL DEFAULT 1,
-    note VARCHAR(300) DEFAULT '',
-    status ENUM('PENDING', 'CONFIRMED', 'CANCELLED') NOT NULL DEFAULT 'PENDING',
+    owner_id INT NOT NULL,
+    peer_user_id INT NOT NULL,
+    sender_user_id INT NOT NULL,
+    sender_name VARCHAR(100) NOT NULL,
+    sender_phone VARCHAR(20) NOT NULL DEFAULT '',
+    sender_role ENUM('TENANT', 'OWNER') NOT NULL DEFAULT 'TENANT',
+    message VARCHAR(600) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_bookings_room FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE,
-    INDEX idx_bookings_room (room_id),
-    INDEX idx_bookings_created (created_at DESC)
+    CONSTRAINT fk_chat_room FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_chat_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_chat_peer FOREIGN KEY (peer_user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_chat_room_peer_created (room_id, peer_user_id, created_at ASC),
+    INDEX idx_chat_owner_created (owner_id, created_at DESC)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
@@ -118,13 +121,17 @@ INSERT INTO districts (id, name, city) VALUES
 --   chutro2 / User@123
 --   chutro3 / User@123
 --   chutro4 / User@123
+--   khach1, khach2, khach3 / User@123
 -- ============================================================================
 INSERT INTO users (id, username, password_hash, full_name, phone, email, avatar_url, role, status) VALUES
-(1, 'admin',   'SEED_ADMIN', 'Quản trị viên TroTot3T', '0905100100', 'admin@trotot3t.vn',        '/trotot/assets/img/avatars/avatar-admin.jpg', 'ADMIN', 'ACTIVE'),
-(2, 'chutro1', 'SEED_USER',  'Nguyễn Minh Hoàng',      '0905234567', 'hoang.nguyen@trotot3t.vn', '/trotot/assets/img/avatars/avatar-hoang.jpg', 'USER', 'ACTIVE'),
-(3, 'chutro2', 'SEED_USER',  'Trần Thị Thu Thảo',      '0914876543', 'thao.tran@trotot3t.vn',    '/trotot/assets/img/avatars/avatar-thao.jpg',  'USER', 'ACTIVE'),
-(4, 'chutro3', 'SEED_USER',  'Lê Văn Nam',             '0935678910', 'nam.le@trotot3t.vn',       '/trotot/assets/img/avatars/avatar-nam.jpg',   'USER', 'ACTIVE'),
-(5, 'chutro4', 'SEED_USER',  'Phạm Thị Hương',         '0983456789', 'huong.pham@trotot3t.vn',   '/trotot/assets/img/avatars/avatar-huong.jpg', 'USER', 'ACTIVE');
+(1, 'admin',   'SEED_ADMIN', 'Admin TROTOT', '0905100100', 'admin@gmail.com',        '/trotot/assets/img/avatars/avatar-admin.jpg', 'ADMIN', 'ACTIVE'),
+(2, 'chutro1', 'SEED_USER',  'Nguyễn Minh Hoàng',      '0905234567', 'hoang.nguyen@gmail.com', '/trotot/assets/img/avatars/avatar-hoang.jpg', 'USER', 'ACTIVE'),
+(3, 'chutro2', 'SEED_USER',  'Trần Thị Thu Thảo',      '0914876543', 'thao.tran@gmail.com',    '/trotot/assets/img/avatars/avatar-thao.jpg',  'USER', 'ACTIVE'),
+(4, 'chutro3', 'SEED_USER',  'Lê Văn Nam',             '0935678910', 'nam.le@gmail.com',       '/trotot/assets/img/avatars/avatar-nam.jpg',   'USER', 'ACTIVE'),
+(5, 'chutro4', 'SEED_USER',  'Phạm Thị Hương',         '0983456789', 'huong.pham@gmail.com',   '/trotot/assets/img/avatars/avatar-huong.jpg', 'USER', 'ACTIVE'),
+(6, 'khach1',  'SEED_USER',  'Trần Minh Quân',         '0905889911', 'quan.tran@gmail.com',    '', 'USER', 'ACTIVE'),
+(7, 'khach2',  'SEED_USER',  'Nguyễn Thảo Vy',         '0935443322', 'vy.nguyen@gmail.com',     '', 'USER', 'ACTIVE'),
+(8, 'khach3',  'SEED_USER',  'Phạm Đức Anh',           '0912345678', 'anh.pham@gmail.com',      '', 'USER', 'ACTIVE');
 
 -- ============================================================================
 -- 28 tin đăng phòng trọ thực tế tại Đà Nẵng (26 APPROVED + 2 PENDING)
@@ -355,13 +362,6 @@ INSERT INTO rooms (title, description, price, area, address, district_id, room_t
     'Phạm Thị Hương', '0983456789', 'PENDING', 9, 5
 );
 
-INSERT INTO bookings (room_id, visitor_name, visitor_phone, visit_date, guests, note, status) VALUES
-(1, 'Lê Quốc Bảo', '0935112233', DATE_ADD(CURDATE(), INTERVAL 1 DAY), 2, 'Xem phòng khoảng 17h chiều sau giờ học', 'PENDING'),
-(3, 'Phạm Ngọc Anh', '0988445566', DATE_ADD(CURDATE(), INTERVAL 2 DAY), 1, 'Muốn thuê lâu dài từ tháng sau', 'CONFIRMED'),
-(4, 'Trần Đức Huy', '0905778899', DATE_ADD(CURDATE(), INTERVAL 1 DAY), 2, 'Hẹn xem phòng lúc 10h sáng cuối tuần', 'PENDING');
-
--- Phân bổ thời gian đăng tin tự nhiên theo thứ tự mới nhất
-UPDATE rooms SET created_at = DATE_SUB(NOW(), INTERVAL (id - 1) HOUR) WHERE id <= 5;
 UPDATE rooms SET created_at = DATE_SUB(NOW(), INTERVAL ((id - 1) * 6) HOUR) WHERE id > 5;
 
 -- Gắn bộ ảnh các góc chụp thật của cùng một phòng trọ (tin 1 ảnh giữ rỗng để chỉ hiện 1 ảnh)
@@ -375,3 +375,11 @@ UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-15-2.webp' W
 UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-22-2.webp,/trotot/assets/img/rooms/phong-tro-22-3.webp' WHERE id = 22;
 UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-23-2.webp,/trotot/assets/img/rooms/phong-tro-23-3.webp' WHERE id = 23;
 UPDATE rooms SET gallery_urls = '/trotot/assets/img/rooms/phong-tro-24-2.webp' WHERE id = 24;
+
+-- Dữ liệu mẫu tin nhắn chat 1-1 giữa khách thuê (peer_user_id) và chủ trọ (owner_id)
+INSERT INTO chat_messages (room_id, owner_id, peer_user_id, sender_user_id, sender_name, sender_phone, sender_role, message, created_at) VALUES
+(6, 4, 6, 6, 'Trần Minh Quân', '0905889911', 'TENANT', 'Chào anh Nam, phòng gác lửng kiệt 129 Phạm Như Xương còn trống không ạ?', DATE_SUB(NOW(), INTERVAL 45 MINUTE)),
+(6, 4, 6, 4, 'Lê Văn Nam', '0935678910', 'OWNER', 'Chào bạn, phòng vẫn còn nhé. Điện 3.5k/số, nước 60k/người, giờ giấc tự do không chung chủ ạ.', DATE_SUB(NOW(), INTERVAL 32 MINUTE)),
+(1, 2, 7, 7, 'Nguyễn Thảo Vy', '0935443322', 'TENANT', 'Anh Hoàng ơi cho em hỏi phòng này có chỗ nấu ăn và để xe riêng không ạ?', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(1, 2, 7, 2, 'Nguyễn Minh Hoàng', '0905234567', 'OWNER', 'Có đầy đủ kệ bếp riêng và sân để xe có khóa vân tay nha em.', DATE_SUB(NOW(), INTERVAL 95 MINUTE)),
+(4, 2, 8, 8, 'Phạm Đức Anh', '0912345678', 'TENANT', 'Phòng gác lửng gỗ này khi nào có thể qua xem trực tiếp được ạ?', DATE_SUB(NOW(), INTERVAL 20 MINUTE));

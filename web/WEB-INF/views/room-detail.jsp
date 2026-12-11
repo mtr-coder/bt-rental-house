@@ -41,9 +41,7 @@
                                 data-img="<c:out value='${room.imageUrl}'/>"
                                 data-url="${pageContext.request.contextPath}/room?id=${room.id}"
                                 aria-label="Lưu tin">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                            </svg>
+                            <i class="fi fi-br-heart" aria-hidden="true"></i>
                         </button>
                     </div>
 
@@ -60,58 +58,46 @@
                     <h1 class="detail-title"><c:out value="${room.title}"/></h1>
 
                     <div class="detail-address">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                            <circle cx="12" cy="10" r="3"></circle>
-                        </svg>
+                        <i class="fi fi-br-marker" style="color:var(--blue);" aria-hidden="true"></i>
                         <span>Địa chỉ: <c:out value="${room.address}"/>, Quận <c:out value="${room.districtName}"/>, Đà Nẵng</span>
                     </div>
 
                     <div class="detail-stats-bar">
                         <div class="detail-stat-price tabular-nums"><c:out value="${room.formattedPrice}"/></div>
                         <div class="detail-stat-item">Diện tích: <strong class="tabular-nums"><fmt:formatNumber value="${room.area}" maxFractionDigits="1"/> m²</strong></div>
-                        <div class="detail-stat-item">Mã tin: <strong class="tabular-nums">#<c:out value="${room.id}"/></strong></div>
                         <div class="detail-stat-item">Cập nhật: <strong class="tabular-nums"><fmt:formatDate value="${room.createdAt}" pattern="dd/MM/yyyy"/></strong></div>
                     </div>
 
-                    <h2 class="detail-section-title">Thông tin mô tả</h2>
-                    <p class="detail-desc"><c:out value="${room.description}"/></p>
-
                     <c:if test="${not empty room.amenityList}">
-                        <h2 class="detail-section-title">Tiện ích phòng</h2>
+                        <h2 class="detail-section-title">Tiện ích</h2>
                         <div class="amenities-grid">
                             <c:forEach var="am" items="${room.amenityList}">
+                                <c:set var="amIcon" value="fi-br-shield-check"/>
+                                <c:choose>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Điều hòa')}"><c:set var="amIcon" value="fi-br-snowflake"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Nóng lạnh')}"><c:set var="amIcon" value="fi-br-flame"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Wifi')}"><c:set var="amIcon" value="fi-br-wifi"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Gác lửng')}"><c:set var="amIcon" value="fi-br-layers"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Ban công')}"><c:set var="amIcon" value="fi-br-sun"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'để xe')}"><c:set var="amIcon" value="fi-br-motorcycle"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Giờ tự do')}"><c:set var="amIcon" value="fi-br-clock"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Nội thất')}"><c:set var="amIcon" value="fi-br-couch"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Máy giặt')}"><c:set var="amIcon" value="fi-br-refresh"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Thang máy')}"><c:set var="amIcon" value="fi-br-sort-alt"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Tủ lạnh')}"><c:set var="amIcon" value="fi-br-box"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'vân tay') or fn:containsIgnoreCase(am, 'An ninh')}"><c:set var="amIcon" value="fi-br-fingerprint"/></c:when>
+                                    <c:when test="${fn:containsIgnoreCase(am, 'Bếp')}"><c:set var="amIcon" value="fi-br-utensils"/></c:when>
+                                </c:choose>
                                 <div class="amenity-row">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
+                                    <i class="fi ${amIcon}" aria-hidden="true"></i>
                                     <span><c:out value="${am}"/></span>
                                 </div>
                             </c:forEach>
                         </div>
                     </c:if>
 
-                    <h2 class="detail-section-title">Đặc điểm tin đăng</h2>
-                    <table class="data-table" style="border:1px solid var(--border);">
-                        <tbody>
-                            <tr>
-                                <td style="width:170px; font-weight:600; background:var(--surface-alt);">Mã tin</td>
-                                <td class="tabular-nums">#<c:out value="${room.id}"/></td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight:600; background:var(--surface-alt);">Loại tin rao</td>
-                                <td><c:out value="${room.roomTypeLabel}"/></td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight:600; background:var(--surface-alt);">Khu vực</td>
-                                <td>Quận <c:out value="${room.districtName}"/>, Đà Nẵng</td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight:600; background:var(--surface-alt);">Lượt xem</td>
-                                <td class="tabular-nums"><c:out value="${room.views}"/></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <h2 class="detail-section-title">Mô tả chi tiết</h2>
+                    <p class="detail-desc"><c:out value="${room.description}"/></p>
                 </div>
 
                 <!-- Tin cùng khu vực -->
@@ -142,32 +128,114 @@
                 </c:if>
             </div>
 
-            <!-- Cột phải: Thông tin chủ nhà + Đặt lịch xem phòng + Tin mới đăng -->
+            <!-- Cột phải: Card liên hệ chính chủ + Chat nhanh + Tin mới đăng -->
             <aside class="sidebar-stack">
-                <div class="owner-contact-box">
-                    <c:choose>
-                        <c:when test="${not empty room.ownerAvatar}">
-                            <img src="<c:out value='${room.ownerAvatar}'/>" alt="<c:out value='${room.contactName}'/>" class="owner-avatar-lg owner-avatar-lg-img">
-                        </c:when>
-                        <c:otherwise>
-                            <div class="owner-avatar-lg"><c:out value="${room.contactName.substring(0, 1).toUpperCase()}"/></div>
-                        </c:otherwise>
-                    </c:choose>
-                    <div style="font-size:16px; font-weight:700; color:var(--ink); margin-bottom:4px;"><c:out value="${room.contactName}"/></div>
-                    <div class="owner-verified-sub">
-                        <span class="owner-online-dot" aria-hidden="true"></span>
-                        <span>Chủ phòng chính chủ</span>
+                <c:set var="rawPhone" value="${room.contactPhone}" />
+                <c:set var="maskedPhone" value="${fn:length(rawPhone) >= 6 ? fn:substring(rawPhone, 0, 6).concat(' ***') : rawPhone}" />
+
+                <div class="owner-contact-card" id="ownerContactCard"
+                     data-room-id="${room.id}"
+                     data-chat-url="${pageContext.request.contextPath}/chat"
+                     data-login-url="${pageContext.request.contextPath}/login"
+                     data-csrf="${sessionScope.CSRF_TOKEN}"
+                     data-logged-in="${not empty sessionScope.currentUser}">
+                    <div class="owner-card-head">
+                        <c:choose>
+                            <c:when test="${not empty room.ownerAvatar}">
+                                <img src="<c:out value='${room.ownerAvatar}'/>" alt="<c:out value='${room.contactName}'/>" class="owner-card-avatar">
+                            </c:when>
+                            <c:otherwise>
+                                <div class="owner-card-avatar owner-card-avatar-fallback">
+                                    <c:out value="${fn:toUpperCase(fn:substring(room.contactName, 0, 1))}"/>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
+                        <div class="owner-card-meta">
+                            <div class="owner-card-name"><c:out value="${room.contactName}"/></div>
+                            <div class="owner-card-role">
+                                <i class="fi fi-br-user" aria-hidden="true"></i>
+                                <span>Chính chủ cho thuê</span>
+                            </div>
+                            <div class="owner-card-status">
+                                <span class="owner-online-dot" aria-hidden="true"></span>
+                                <span>Hoạt động gần đây</span>
+                                <span class="owner-reply-rate">Phản hồi: <strong>96%</strong></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <a href="tel:<c:out value='${room.contactPhone}'/>" class="btn-call-green tabular-nums">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                        </svg>
-                        <span><c:out value="${room.contactPhone}"/></span>
-                    </a>
+                    <div class="owner-card-stats">
+                        <i class="fi fi-br-list" aria-hidden="true"></i>
+                        <span>${ownerRoomCount > 0 ? ownerRoomCount : 1} tin đăng</span>
+                        <span class="dot-sep">·</span>
+                        <span>Xác thực trên TroTot3T</span>
+                    </div>
+
+                    <div class="owner-card-actions">
+                        <button type="button" id="openChatBtn" class="owner-btn-chat" aria-expanded="false" aria-controls="roomChatDrawer">
+                            <i class="fi fi-br-comment-alt" aria-hidden="true"></i>
+                            <span>Chat<c:if test="${not empty chatMessages}"> (${fn:length(chatMessages)})</c:if></span>
+                        </button>
+
+                        <button type="button" id="revealPhoneBtn" class="owner-btn-phone tabular-nums"
+                                data-phone="<c:out value='${rawPhone}'/>" data-revealed="false">
+                            <i class="fi fi-br-phone-call" aria-hidden="true"></i>
+                            <span>Hiện số <c:out value="${maskedPhone}"/></span>
+                        </button>
+                    </div>
+
+                    <div class="quick-chat-row">
+                        <span class="quick-chat-label">Chat nhanh:</span>
+                        <div class="quick-chat-chips" id="quickChatChips">
+                            <button type="button" class="quick-chat-chip" data-msg="Phòng này còn không ạ?">Phòng này còn không ạ?</button>
+                            <button type="button" class="quick-chat-chip" data-msg="Tiền điện nước tính sao ạ?">Tiền điện nước tính sao ạ?</button>
+                            <button type="button" class="quick-chat-chip" data-msg="Giờ giấc có tự do không?">Giờ giấc có tự do không?</button>
+                            <button type="button" class="quick-chat-chip" data-msg="Khi nào qua xem phòng được ạ?">Khi nào qua xem phòng được ạ?</button>
+                        </div>
+                    </div>
+
+                    <!-- Khung chat trực tiếp với chủ trọ -->
+                    <div class="room-chat-drawer" id="roomChatDrawer" hidden>
+                        <div class="room-chat-header">
+                            <span>Nhắn tin với <strong><c:out value="${room.contactName}"/></strong></span>
+                            <button type="button" id="closeChatBtn" class="room-chat-close" aria-label="Đóng khung chat">×</button>
+                        </div>
+
+                        <div class="room-chat-messages" id="roomChatMessages">
+                            <c:choose>
+                                <c:when test="${empty chatMessages}">
+                                    <div class="room-chat-empty">Hãy gửi lời chào hoặc chọn câu hỏi nhanh ở trên để trao đổi trực tiếp với chủ phòng.</div>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:forEach var="cm" items="${chatMessages}">
+                                        <div class="chat-bubble-row ${cm.ownerMessage ? 'is-owner' : 'is-tenant'}">
+                                            <div class="chat-bubble">
+                                                <div class="chat-bubble-meta">
+                                                    <strong><c:out value="${cm.senderName}"/></strong>
+                                                    <span><fmt:formatDate value="${cm.createdAt}" pattern="HH:mm dd/MM"/></span>
+                                                </div>
+                                                <div class="chat-bubble-text"><c:out value="${cm.message}"/></div>
+                                            </div>
+                                        </div>
+                                    </c:forEach>
+                                </c:otherwise>
+                            </c:choose>
+                        </div>
+
+                        <form id="roomChatForm" class="room-chat-form" action="${pageContext.request.contextPath}/chat" method="post">
+                            <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                            <input type="hidden" name="roomId" value="${room.id}">
+                            <div class="room-chat-input-row">
+                                <input type="text" name="message" id="roomChatInput" maxlength="500" required
+                                       placeholder="Nhập tin nhắn hỏi chủ phòng...">
+                                <button type="submit" class="room-chat-send-btn">Gửi</button>
+                            </div>
+                            <div id="roomChatStatus" class="room-chat-status" aria-live="polite"></div>
+                        </form>
+                    </div>
 
                     <c:if test="${canManage}">
-                        <div style="display:flex; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid #F0D999;">
+                        <div style="display:flex; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
                             <a href="${pageContext.request.contextPath}/user/room/edit?id=${room.id}" class="btn btn-outline btn-sm" style="flex:1;">Chỉnh sửa</a>
                             <form action="${pageContext.request.contextPath}/user/room/delete" method="post" class="inline-form" style="flex:1;"
                                   data-confirm="Bạn chắc chắn muốn xóa tin phòng này?">
@@ -177,52 +245,6 @@
                             </form>
                         </div>
                     </c:if>
-                </div>
-
-                <!-- Form Đặt lịch xem phòng -->
-                <div class="booking-form-box">
-                    <h3 class="sidebar-title">Đặt lịch hẹn xem phòng</h3>
-                    <form action="${pageContext.request.contextPath}/booking" method="post">
-                        <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
-                        <input type="hidden" name="roomId" value="${room.id}">
-                        <input type="hidden" id="guestsInput" name="guests" value="1">
-
-                        <div class="form-group">
-                            <label class="form-label" for="visitorName">Họ tên của bạn *</label>
-                            <input type="text" id="visitorName" name="visitorName" class="form-control" required
-                                   value="<c:out value='${not empty sessionScope.currentUser ? sessionScope.currentUser.fullName : ""}'/>"
-                                   placeholder="Nhập họ tên">
-                        </div>
-
-                        <div class="booking-meta-row">
-                            <div class="form-group" style="margin-bottom:0;">
-                                <label class="form-label" for="visitorPhone">Số điện thoại *</label>
-                                <input type="tel" id="visitorPhone" name="visitorPhone" class="form-control" required pattern="0[0-9]{9,10}"
-                                       value="<c:out value='${not empty sessionScope.currentUser ? sessionScope.currentUser.phone : ""}'/>"
-                                       placeholder="0905xxxxxx">
-                            </div>
-                            <div class="form-group" style="margin-bottom:0;">
-                                <label class="form-label" for="visitDate">Ngày xem *</label>
-                                <input type="date" id="visitDate" name="visitDate" class="form-control" required>
-                            </div>
-                        </div>
-
-                        <div class="form-group" style="margin-top:10px;">
-                            <label class="form-label" for="note">Ghi chú cho chủ trọ</label>
-                            <input type="text" id="note" name="note" class="form-control" placeholder="Khung giờ rảnh, hỏi thêm...">
-                        </div>
-
-                        <div class="stepper-row">
-                            <span>Số người ở dự kiến</span>
-                            <div class="stepper-ctrl">
-                                <button type="button" id="guestMinus" class="stepper-btn" aria-label="Giảm">−</button>
-                                <strong id="guestCountDisplay" style="min-width:60px; text-align:center;">1 người</strong>
-                                <button type="button" id="guestPlus" class="stepper-btn" aria-label="Tăng">+</button>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-accent btn-block">Gửi lịch hẹn xem phòng</button>
-                    </form>
                 </div>
 
                 <c:if test="${not empty latestRooms}">

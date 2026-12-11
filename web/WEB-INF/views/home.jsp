@@ -11,18 +11,12 @@
         <div class="search-strip">
             <form action="${pageContext.request.contextPath}/home" method="get" class="search-strip-form" role="search">
                 <div class="search-input-box">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
+                    <i class="fi fi-br-search" aria-hidden="true"></i>
                     <input type="text" name="q" value="<c:out value='${q}'/>" placeholder="Tìm tên đường, gần trường ĐH, tiện ích...">
                 </div>
 
                 <div class="search-input-box">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 10.5L12 3l9 7.5"></path>
-                        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
-                    </svg>
+                    <i class="fi fi-br-home" aria-hidden="true"></i>
                     <select name="roomType" aria-label="Loại phòng">
                         <option value="">Tất cả loại hình</option>
                         <option value="PHONG_TRO" ${roomType == 'PHONG_TRO' ? 'selected' : ''}>Phòng trọ</option>
@@ -33,10 +27,7 @@
                 </div>
 
                 <div class="search-input-box">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        <circle cx="12" cy="10" r="3"></circle>
-                    </svg>
+                    <i class="fi fi-br-marker" aria-hidden="true"></i>
                     <select name="districtId" aria-label="Khu vực Đà Nẵng">
                         <option value="">Toàn Đà Nẵng</option>
                         <c:forEach var="d" items="${districts}">
@@ -48,10 +39,7 @@
                 </div>
 
                 <div class="search-input-box">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
+                    <i class="fi fi-br-coins" aria-hidden="true"></i>
                     <select name="priceRange" aria-label="Chọn giá">
                         <option value="">Chọn mức giá</option>
                         <option value="under2" ${priceRange == 'under2' ? 'selected' : ''}>Dưới 2 triệu</option>
@@ -62,9 +50,7 @@
                 </div>
 
                 <div class="search-input-box">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                    </svg>
+                    <i class="fi fi-br-expand" aria-hidden="true"></i>
                     <select name="areaRange" aria-label="Chọn diện tích">
                         <option value="">Chọn diện tích</option>
                         <option value="under20" ${areaRange == 'under20' ? 'selected' : ''}>Dưới 20 m²</option>
@@ -75,10 +61,7 @@
                 </div>
 
                 <button type="submit" class="search-submit-btn">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
+                    <i class="fi fi-br-search" aria-hidden="true"></i>
                     <span>Tìm kiếm</span>
                 </button>
             </form>
@@ -121,44 +104,83 @@
         <div class="listing-box">
             <div class="listing-box-head">
                 <h2>Danh sách tin đăng (<span class="tabular-nums"><c:out value="${totalRooms}"/></span>)</h2>
-                <div class="sort-tabs">
-                    <span style="font-size:12.5px; color:var(--ink-muted);">Sắp xếp:</span>
-                    <c:url var="uNewest" value="/home">
-                        <c:param name="sort" value="newest"/>
-                        <c:if test="${not empty q}"><c:param name="q" value="${q}"/></c:if>
-                        <c:if test="${not empty districtId}"><c:param name="districtId" value="${districtId}"/></c:if>
-                        <c:if test="${not empty roomType}"><c:param name="roomType" value="${roomType}"/></c:if>
-                        <c:if test="${not empty priceRange}"><c:param name="priceRange" value="${priceRange}"/></c:if>
-                        <c:if test="${not empty areaRange}"><c:param name="areaRange" value="${areaRange}"/></c:if>
-                    </c:url>
-                    <c:url var="uPriceAsc" value="/home">
-                        <c:param name="sort" value="price_asc"/>
-                        <c:if test="${not empty q}"><c:param name="q" value="${q}"/></c:if>
-                        <c:if test="${not empty districtId}"><c:param name="districtId" value="${districtId}"/></c:if>
-                        <c:if test="${not empty roomType}"><c:param name="roomType" value="${roomType}"/></c:if>
-                        <c:if test="${not empty priceRange}"><c:param name="priceRange" value="${priceRange}"/></c:if>
-                        <c:if test="${not empty areaRange}"><c:param name="areaRange" value="${areaRange}"/></c:if>
-                    </c:url>
-                    <c:url var="uPriceDesc" value="/home">
-                        <c:param name="sort" value="price_desc"/>
-                        <c:if test="${not empty q}"><c:param name="q" value="${q}"/></c:if>
-                        <c:if test="${not empty districtId}"><c:param name="districtId" value="${districtId}"/></c:if>
-                        <c:if test="${not empty roomType}"><c:param name="roomType" value="${roomType}"/></c:if>
-                        <c:if test="${not empty priceRange}"><c:param name="priceRange" value="${priceRange}"/></c:if>
-                        <c:if test="${not empty areaRange}"><c:param name="areaRange" value="${areaRange}"/></c:if>
-                    </c:url>
-                    <c:url var="uAreaDesc" value="/home">
-                        <c:param name="sort" value="area_desc"/>
-                        <c:if test="${not empty q}"><c:param name="q" value="${q}"/></c:if>
-                        <c:if test="${not empty districtId}"><c:param name="districtId" value="${districtId}"/></c:if>
-                        <c:if test="${not empty roomType}"><c:param name="roomType" value="${roomType}"/></c:if>
-                        <c:if test="${not empty priceRange}"><c:param name="priceRange" value="${priceRange}"/></c:if>
-                        <c:if test="${not empty areaRange}"><c:param name="areaRange" value="${areaRange}"/></c:if>
-                    </c:url>
-                    <a href="${uNewest}" class="sort-tab ${sort == 'newest' ? 'active' : ''}">Mới nhất</a>
-                    <a href="${uPriceAsc}" class="sort-tab ${sort == 'price_asc' ? 'active' : ''}">Giá thấp trước</a>
-                    <a href="${uPriceDesc}" class="sort-tab ${sort == 'price_desc' ? 'active' : ''}">Giá cao trước</a>
-                    <a href="${uAreaDesc}" class="sort-tab ${sort == 'area_desc' ? 'active' : ''}">Rộng nhất</a>
+                <c:url var="uNewest" value="/home">
+                    <c:param name="sort" value="newest"/>
+                    <c:if test="${not empty q}"><c:param name="q" value="${q}"/></c:if>
+                    <c:if test="${not empty districtId}"><c:param name="districtId" value="${districtId}"/></c:if>
+                    <c:if test="${not empty roomType}"><c:param name="roomType" value="${roomType}"/></c:if>
+                    <c:if test="${not empty priceRange}"><c:param name="priceRange" value="${priceRange}"/></c:if>
+                    <c:if test="${not empty areaRange}"><c:param name="areaRange" value="${areaRange}"/></c:if>
+                </c:url>
+                <c:url var="uPriceAsc" value="/home">
+                    <c:param name="sort" value="price_asc"/>
+                    <c:if test="${not empty q}"><c:param name="q" value="${q}"/></c:if>
+                    <c:if test="${not empty districtId}"><c:param name="districtId" value="${districtId}"/></c:if>
+                    <c:if test="${not empty roomType}"><c:param name="roomType" value="${roomType}"/></c:if>
+                    <c:if test="${not empty priceRange}"><c:param name="priceRange" value="${priceRange}"/></c:if>
+                    <c:if test="${not empty areaRange}"><c:param name="areaRange" value="${areaRange}"/></c:if>
+                </c:url>
+                <c:url var="uPriceDesc" value="/home">
+                    <c:param name="sort" value="price_desc"/>
+                    <c:if test="${not empty q}"><c:param name="q" value="${q}"/></c:if>
+                    <c:if test="${not empty districtId}"><c:param name="districtId" value="${districtId}"/></c:if>
+                    <c:if test="${not empty roomType}"><c:param name="roomType" value="${roomType}"/></c:if>
+                    <c:if test="${not empty priceRange}"><c:param name="priceRange" value="${priceRange}"/></c:if>
+                    <c:if test="${not empty areaRange}"><c:param name="areaRange" value="${areaRange}"/></c:if>
+                </c:url>
+                <c:url var="uAreaDesc" value="/home">
+                    <c:param name="sort" value="area_desc"/>
+                    <c:if test="${not empty q}"><c:param name="q" value="${q}"/></c:if>
+                    <c:if test="${not empty districtId}"><c:param name="districtId" value="${districtId}"/></c:if>
+                    <c:if test="${not empty roomType}"><c:param name="roomType" value="${roomType}"/></c:if>
+                    <c:if test="${not empty priceRange}"><c:param name="priceRange" value="${priceRange}"/></c:if>
+                    <c:if test="${not empty areaRange}"><c:param name="areaRange" value="${areaRange}"/></c:if>
+                </c:url>
+
+                <c:set var="currentSortLabel" value="Tin mới nhất"/>
+                <c:choose>
+                    <c:when test="${sort == 'price_asc'}"><c:set var="currentSortLabel" value="Giá thấp trước"/></c:when>
+                    <c:when test="${sort == 'price_desc'}"><c:set var="currentSortLabel" value="Giá cao trước"/></c:when>
+                    <c:when test="${sort == 'area_desc'}"><c:set var="currentSortLabel" value="Diện tích lớn nhất"/></c:when>
+                </c:choose>
+
+                <div class="sort-dropdown-wrap">
+                    <button type="button" id="sortMenuBtn" class="sort-dropdown-btn" aria-haspopup="true" aria-expanded="false" aria-controls="sortMenu">
+                        <span><c:out value="${currentSortLabel}"/></span>
+                        <i class="fi fi-br-angle-small-down" aria-hidden="true"></i>
+                    </button>
+
+                    <div id="sortMenu" class="sort-dropdown-menu" role="menu">
+                        <div class="sort-dropdown-title">Sắp xếp theo</div>
+
+                        <a href="${uNewest}" class="sort-dropdown-item ${empty sort || sort == 'newest' ? 'active' : ''}" role="menuitemradio" aria-checked="${empty sort || sort == 'newest'}">
+                            <span>Tin mới nhất</span>
+                            <span class="sort-radio-indicator" aria-hidden="true">
+                                <i class="fi fi-br-check"></i>
+                            </span>
+                        </a>
+
+                        <a href="${uPriceAsc}" class="sort-dropdown-item ${sort == 'price_asc' ? 'active' : ''}" role="menuitemradio" aria-checked="${sort == 'price_asc'}">
+                            <span>Giá thấp trước</span>
+                            <span class="sort-radio-indicator" aria-hidden="true">
+                                <i class="fi fi-br-check"></i>
+                            </span>
+                        </a>
+
+                        <a href="${uPriceDesc}" class="sort-dropdown-item ${sort == 'price_desc' ? 'active' : ''}" role="menuitemradio" aria-checked="${sort == 'price_desc'}">
+                            <span>Giá cao trước</span>
+                            <span class="sort-radio-indicator" aria-hidden="true">
+                                <i class="fi fi-br-check"></i>
+                            </span>
+                        </a>
+
+                        <a href="${uAreaDesc}" class="sort-dropdown-item ${sort == 'area_desc' ? 'active' : ''}" role="menuitemradio" aria-checked="${sort == 'area_desc'}">
+                            <span>Diện tích lớn nhất</span>
+                            <span class="sort-radio-indicator" aria-hidden="true">
+                                <i class="fi fi-br-check"></i>
+                            </span>
+                        </a>
+                    </div>
                 </div>
             </div>
 
@@ -183,9 +205,7 @@
                                         data-img="<c:out value='${r.imageUrl}'/>"
                                         data-url="${pageContext.request.contextPath}/room?id=${r.id}"
                                         aria-label="Lưu tin">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                                    </svg>
+                                    <i class="fi fi-br-heart" aria-hidden="true"></i>
                                 </button>
                             </a>
 
@@ -217,9 +237,7 @@
                                         <span><c:out value="${r.contactName}"/> · <span style="color:var(--ink-muted);"><fmt:formatDate value="${r.createdAt}" pattern="dd/MM/yyyy"/></span></span>
                                     </div>
                                     <a href="tel:<c:out value='${r.contactPhone}'/>" class="listing-call-btn tabular-nums">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                                        </svg>
+                                        <i class="fi fi-br-phone-call" aria-hidden="true"></i>
                                         Gọi <c:out value="${r.contactPhone}"/>
                                     </a>
                                 </div>

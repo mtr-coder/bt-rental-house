@@ -58,14 +58,6 @@ public class AdminUserServlet extends HttpServlet {
                     request.getSession(false).setAttribute("flashSuccess",
                         "Đã cập nhật trạng thái tài khoản " + change + ".");
                 }
-            } else if ("toggleRole".equals(action)) {
-                String change = userBO.toggleRole(targetId);
-                if (change != null) {
-                    auditLogBO.log(admin.getId(), admin.getUsername(), "ADMIN_USER_ROLE",
-                        "Đổi vai trò tài khoản " + change, request.getRemoteAddr());
-                    request.getSession(false).setAttribute("flashSuccess",
-                        "Đã đổi vai trò tài khoản " + change + ".");
-                }
             } else if ("delete".equals(action)) {
                 String deletedUsername = userBO.deleteUser(targetId);
                 if (deletedUsername != null) {

@@ -34,6 +34,16 @@ public class LoginServlet extends HttpServlet {
         if ("1".equals(request.getParameter("locked"))) {
             request.setAttribute("error", "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
         }
+        String next = request.getParameter("next");
+        if (next != null && next.startsWith(request.getContextPath() + "/")) {
+            HttpSession s = request.getSession(true);
+            s.setAttribute("returnUrl", next);
+            if ("chat".equals(request.getParameter("reason"))) {
+                s.setAttribute("flashWarning", "Vui lòng đăng nhập để nhắn tin và lưu lại lịch sử chat với chủ phòng.");
+            } else if ("saved".equals(request.getParameter("reason"))) {
+                s.setAttribute("flashWarning", "Vui lòng đăng nhập để lưu và xem danh sách tin đã lưu.");
+            }
+        }
         request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
     }
 

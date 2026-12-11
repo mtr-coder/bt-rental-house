@@ -85,12 +85,6 @@
                                                 <form action="${pageContext.request.contextPath}/admin/users" method="post" class="inline-form">
                                                     <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
                                                     <input type="hidden" name="id" value="${u.id}">
-                                                    <input type="hidden" name="action" value="toggleRole">
-                                                    <button type="submit" class="btn btn-outline btn-sm">${u.admin ? 'Chuyển thành viên' : 'Cấp quyền Admin'}</button>
-                                                </form>
-                                                <form action="${pageContext.request.contextPath}/admin/users" method="post" class="inline-form">
-                                                    <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
-                                                    <input type="hidden" name="id" value="${u.id}">
                                                     <input type="hidden" name="action" value="toggleStatus">
                                                     <button type="submit" class="btn ${u.active ? 'btn-danger' : 'btn-success'} btn-sm">${u.active ? 'Khóa' : 'Mở khóa'}</button>
                                                 </form>

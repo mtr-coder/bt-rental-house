@@ -9,7 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css?v=10">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-bold-rounded/css/uicons-bold-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css?v=49">
 </head>
 <body>
 <header class="top-header">
@@ -21,17 +23,17 @@
 
         <div class="header-right">
             <div class="dropdown-wrap">
-                <button type="button" id="savedMenuBtn" class="header-action-link">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
+                <button type="button" id="savedMenuBtn" class="header-action-link"
+                        data-logged-in="${not empty sessionScope.currentUser}"
+                        data-user-id="${not empty sessionScope.currentUser ? sessionScope.currentUser.id : ''}"
+                        data-login-url="${pageContext.request.contextPath}/login">
+                    <i class="fi fi-br-heart" aria-hidden="true"></i>
                     <span>Tin đã lưu</span>
                     <span id="savedCountBadge" class="saved-badge" style="display:none;">0</span>
                 </button>
                 <div id="savedMenu" class="popover-menu" style="width:300px;">
                     <div class="popover-head">
                         <strong>Phòng trọ đã lưu</strong>
-                        <span>Danh sách bạn đã đánh dấu</span>
                     </div>
                     <div id="savedMenuList"></div>
                 </div>
@@ -56,7 +58,8 @@
                                 <strong><c:out value="${sessionScope.currentUser.fullName}"/></strong>
                                 <span><c:out value="${sessionScope.currentUser.email}"/></span>
                             </div>
-                            <a href="${pageContext.request.contextPath}/user/my-rooms" class="popover-link">Quản lý tin &amp; lịch hẹn</a>
+                            <a href="${pageContext.request.contextPath}/user/profile" class="popover-link">Thông tin tài khoản</a>
+                            <a href="${pageContext.request.contextPath}/user/my-rooms" class="popover-link">Quản lý tin</a>
                             <a href="${pageContext.request.contextPath}/user/room/create" class="popover-link">Đăng tin mới</a>
                             <c:if test="${sessionScope.currentUser.admin}">
                                 <a href="${pageContext.request.contextPath}/admin/dashboard" class="popover-link">Quản trị hệ thống</a>
@@ -75,10 +78,7 @@
             </c:choose>
 
             <a href="${pageContext.request.contextPath}/user/room/create" class="btn-post-free">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M12 20h9"></path>
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                </svg>
+                <i class="fi fi-br-edit" aria-hidden="true"></i>
                 <span>Đăng tin miễn phí</span>
             </a>
         </div>

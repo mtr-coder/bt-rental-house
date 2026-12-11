@@ -23,6 +23,18 @@ public class UserDAO {
         }
     }
 
+    public User findByEmail(String email) throws SQLException {
+        String sql = "SELECT id, username, password_hash, full_name, phone, email, avatar_url, role, status, created_at "
+                   + "FROM users WHERE email = ? LIMIT 1";
+        try (Connection conn = ConnectionPool.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapRow(rs) : null;
+            }
+        }
+    }
+
     public User findById(int id) throws SQLException {
         String sql = "SELECT id, username, password_hash, full_name, phone, email, avatar_url, role, status, created_at "
                    + "FROM users WHERE id = ? LIMIT 1";
@@ -73,6 +85,31 @@ public class UserDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, passwordHash);
             ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public boolean existsEmailForOtherUser(String email, int excludeUserId) throws SQLException {
+        String sql = "SELECT 1 FROM users WHERE email = ? AND id <> ? LIMIT 1";
+        try (Connection conn = ConnectionPool.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email);
+            ps.setInt(2, excludeUserId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public void updateProfile(int userId, String fullName, String phone, String email, String avatarUrl) throws SQLException {
+        String sql = "UPDATE users SET full_name = ?, phone = ?, email = ?, avatar_url = ? WHERE id = ?";
+        try (Connection conn = ConnectionPool.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, fullName);
+            ps.setString(2, phone);
+            ps.setString(3, email);
+            ps.setString(4, avatarUrl != null ? avatarUrl : "");
+            ps.setInt(5, userId);
             ps.executeUpdate();
         }
     }

@@ -10,9 +10,8 @@
         <div class="inner-head">
             <div>
                 <h1>Bảng điều khiển Quản trị</h1>
-                <p>Tổng quan tin đăng cho thuê, kiểm duyệt tin mới, thành viên và lịch hẹn xem phòng.</p>
+                <p>Tổng quan tin đăng cho thuê, kiểm duyệt tin mới, phân bố theo quận và tài khoản thành viên.</p>
             </div>
-            <a href="${pageContext.request.contextPath}/user/room/create" class="btn btn-accent">+ Thêm tin mới</a>
         </div>
 
         <nav class="tabs-nav" aria-label="Menu quản trị">
@@ -43,9 +42,9 @@
                 <div class="kpi-note"><a href="${pageContext.request.contextPath}/admin/users" style="color:var(--blue); text-decoration:underline;">Xem tài khoản</a></div>
             </div>
             <div class="kpi-box">
-                <div class="kpi-label">Lịch hẹn xem phòng</div>
-                <div class="kpi-num tabular-nums"><c:out value="${totalBookings}"/></div>
-                <div class="kpi-note">Khách gửi qua trang chi tiết</div>
+                <div class="kpi-label">Phòng đã cho thuê</div>
+                <div class="kpi-num tabular-nums"><c:out value="${roomStats.RENTED}"/></div>
+                <div class="kpi-note"><a href="${pageContext.request.contextPath}/admin/rooms?status=RENTED" style="color:var(--blue); text-decoration:underline;">Xem danh sách</a></div>
             </div>
         </div>
 
@@ -103,57 +102,6 @@
             </div>
         </div>
 
-        <div class="table-card">
-            <div class="table-card-head">
-                <h2>Lịch hẹn xem phòng gần đây</h2>
-            </div>
-            <div class="table-wrap">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Khách hẹn</th>
-                            <th>Phòng quan tâm</th>
-                            <th>Ngày xem / Số người</th>
-                            <th>Ghi chú</th>
-                            <th>Trạng thái</th>
-                            <th style="text-align:right;">Xử lý</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <c:choose>
-                            <c:when test="${empty recentBookings}">
-                                <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--ink-muted);">Chưa có lịch hẹn xem phòng nào.</td></tr>
-                            </c:when>
-                            <c:otherwise>
-                                <c:forEach var="b" items="${recentBookings}">
-                                    <tr>
-                                        <td>
-                                            <div style="font-weight:600; color:var(--ink);"><c:out value="${b.visitorName}"/></div>
-                                            <div style="font-size:12px; color:var(--blue);"><c:out value="${b.visitorPhone}"/></div>
-                                        </td>
-                                        <td><a href="${pageContext.request.contextPath}/room?id=${b.roomId}" style="color:var(--ink); font-weight:500;"><c:out value="${b.roomTitle}"/></a></td>
-                                        <td class="tabular-nums"><fmt:formatDate value="${b.visitDate}" pattern="dd/MM/yyyy"/> · ${b.guests} người</td>
-                                        <td><c:out value="${not empty b.note ? b.note : '—'}"/></td>
-                                        <td><span class="status-text ${b.status.toLowerCase()}"><c:out value="${b.statusLabel}"/></span></td>
-                                        <td style="text-align:right;">
-                                            <c:if test="${b.status == 'PENDING'}">
-                                                <form action="${pageContext.request.contextPath}/booking" method="post" class="inline-form">
-                                                    <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
-                                                    <input type="hidden" name="id" value="${b.id}">
-                                                    <input type="hidden" name="action" value="confirm">
-                                                    <input type="hidden" name="from" value="admin">
-                                                    <button type="submit" class="btn btn-success btn-sm">Xác nhận</button>
-                                                </form>
-                                            </c:if>
-                                        </td>
-                                    </tr>
-                                </c:forEach>
-                            </c:otherwise>
-                        </c:choose>
-                    </tbody>
-                </table>
-            </div>
-        </div>
     </div>
 </section>
 

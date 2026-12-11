@@ -12,7 +12,6 @@
                 <h1>Quản lý tin phòng trọ</h1>
                 <p>Tìm kiếm, kiểm duyệt, chỉnh sửa hoặc gỡ bỏ tin đăng trên toàn hệ thống.</p>
             </div>
-            <a href="${pageContext.request.contextPath}/user/room/create" class="btn btn-accent">+ Thêm tin mới</a>
         </div>
 
         <nav class="tabs-nav" aria-label="Menu quản trị">

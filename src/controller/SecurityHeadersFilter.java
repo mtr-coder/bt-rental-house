@@ -39,8 +39,8 @@ public class SecurityHeadersFilter implements Filter {
         response.setHeader("Content-Security-Policy",
             "default-src 'self'; "
             + "script-src 'self'; "
-            + "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; "
-            + "font-src 'self' https://fonts.gstatic.com; "
+            + "style-src 'self' https://fonts.googleapis.com https://cdn-uicons.flaticon.com 'unsafe-inline'; "
+            + "font-src 'self' https://fonts.gstatic.com https://cdn-uicons.flaticon.com data:; "
             + "img-src 'self' https://images.unsplash.com https: data:; "
             + "frame-ancestors 'none'; "
             + "base-uri 'self'; "

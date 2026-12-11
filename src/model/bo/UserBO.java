@@ -27,6 +27,22 @@ public class UserBO {
         return userDAO.findByUsername(username);
     }
 
+    public User findByEmail(String email) throws SQLException {
+        return userDAO.findByEmail(email);
+    }
+
+    public void resetPassword(int userId, String rawPassword) throws SQLException {
+        userDAO.updatePasswordHash(userId, PasswordUtil.hashPassword(rawPassword));
+    }
+
+    public boolean existsEmailForOtherUser(String email, int excludeUserId) throws SQLException {
+        return userDAO.existsEmailForOtherUser(email, excludeUserId);
+    }
+
+    public void updateProfile(int userId, String fullName, String phone, String email, String avatarUrl) throws SQLException {
+        userDAO.updateProfile(userId, fullName, phone, email, avatarUrl);
+    }
+
     public User findById(int id) throws SQLException {
         return userDAO.findById(id);
     }
